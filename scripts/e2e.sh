@@ -1,0 +1,41 @@
+#!/bin/bash
+# End-to-end test through the real app windows, with AI off and on. Uses a throwaway deck ("Kotonoha E2E")
+# that is deleted afterwards. Needs Anki + AnkiConnect running; the AI run also needs a logged-in Claude Code.
+# Usage: scripts/e2e.sh [off|on|ja|ankidown|all]   (default: all). Output: /tmp/kotonoha-e2e/<mode>/
+# "ja" = AI on with Japanese explanations and the Japanese interface. History goes to a temp file, never the real one.
+# "ankidown" points the app at a closed port to check behavior when Anki is unreachable.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+modes="${1:-all}"
+[ "$modes" = "all" ] && modes="off on ja ankidown"
+deck="Kotonoha E2E"
+out=/tmp/kotonoha-e2e
+
+scripts/bundle.sh >/dev/null
+binary=build/Kotonoha.app/Contents/MacOS/Kotonoha
+
+cleanup() {
+    curl -s -m 5 127.0.0.1:8765 \
+        -d "{\"action\":\"deleteDecks\",\"version\":6,\"params\":{\"decks\":[\"$deck\",\"Kotonoha E2E Deck\",\"Kotonoha E2E Group\",\"Kotonoha E2E Other\"],\"cardsToo\":true}}" >/dev/null || true
+}
+trap cleanup EXIT
+
+status=0
+for mode in $modes; do
+    ai=NO; lang=english; ui=english
+    [ "$mode" = "on" ] && ai=YES
+    [ "$mode" = "ja" ] && { ai=YES; lang=japanese; ui=japanese; }
+    anki=http://127.0.0.1:8765; [ "$mode" = "ankidown" ] && anki=http://127.0.0.1:9
+    cleanup  # each mode starts without leftover E2E decks
+    rm -rf "$out/$mode"
+    echo "==> E2E: $mode"
+    mkdir -p "$out/$mode"
+    "$binary" -E2EOutput "$out/$mode" -KotonohaDeck "$deck" -aiEnabled "$ai" -AnkiConnectURL "$anki" \
+        -explanationLanguage "$lang" -appLanguage "$ui" -HistoryFile "$out/$mode/history.json" >/dev/null 2>&1 &
+    pid=$!
+    for _ in $(seq 1 600); do kill -0 "$pid" 2>/dev/null || break; sleep 0.5; done
+    if kill -0 "$pid" 2>/dev/null; then kill "$pid"; echo "timed out"; status=1; continue; fi
+    python3 -I scripts/e2e_check.py "$out/$mode" "$mode" || status=1
+done
+exit $status
