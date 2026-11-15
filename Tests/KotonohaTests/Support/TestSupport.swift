@@ -81,3 +81,12 @@ func testDefaults() -> UserDefaults {
   }
   return defaults
 }
+
+/// The repository root (where Package.swift is), found from this file so tests can read docs and sources.
+func repositoryRoot(from file: String = #filePath) -> URL {
+  var url = URL(filePath: file).deletingLastPathComponent()
+  while !FileManager.default.fileExists(atPath: url.appending(path: "Package.swift").path) {
+    url.deleteLastPathComponent()
+  }
+  return url
+}

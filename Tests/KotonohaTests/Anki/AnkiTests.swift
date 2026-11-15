@@ -46,9 +46,7 @@ import Testing
 @Suite struct NoteTypeTests {
   /// docs/card-design/preview.html is where the card design is tried out; NoteType must ship the same thing.
   @Test func matchesCardPreview() throws {
-    let previewURL = URL(filePath: #filePath)
-      .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
-      .appending(path: "docs/card-design/preview.html")
+    let previewURL = repositoryRoot().appending(path: "docs/card-design/preview.html")
     let html = try String(contentsOf: previewURL, encoding: .utf8)
 
     func block(_ pattern: String) throws -> String {
