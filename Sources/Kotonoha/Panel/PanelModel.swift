@@ -11,9 +11,6 @@ final class PanelModel {
   /// While typing, Claude is only asked once the text has also been still for this long, so half-typed words
   /// never reach Claude or count against the plan.
   static let aiSettleDelay: Duration = .milliseconds(650)
-  /// Words opened at once from an extracted sentence: each opens a panel and, with AI on, one Claude call.
-  nonisolated static let maxWordsToOpen = 5
-
   var copiedText = ""
   /// The input method is composing in the search box; its marked text isn't in `copiedText` yet.
   var isComposing = false
@@ -35,7 +32,6 @@ final class PanelModel {
   var metrics = Metrics()
   var candidateStatus: [String: CandidateStatus] = [:]
   var sentenceTranslation: SentenceTranslation = .idle
-  var selectedCandidates: Set<String> = []
   /// The word list's Word preview: the hovered or keyboard-highlighted word, looked up on this Mac only.
   private(set) var wordPreview: WordPreviewContent?
   /// Bumped by Tab in the search field: the word list takes keyboard focus.
@@ -127,7 +123,6 @@ final class PanelModel {
     candidateStatus = [:]
     sentenceTranslation = .idle
     sentenceText = nil
-    selectedCandidates = []
     wordPreview = nil
 
     let word: String
@@ -432,7 +427,6 @@ final class PanelModel {
     if phrase != nil, !candidates.contains(where: \.inDictionary) { return false }
     lookup = .sentence(candidates: candidates, phrase: phrase)
     candidateStatus = Dictionary(uniqueKeysWithValues: candidates.map { ($0.id, .checking) })
-    selectedCandidates = Self.defaultSelection(candidates, status: [:], known: app.knownWords)
     if let first = candidates.first { preview(first) }
     statusTask = Task { await checkCandidates(candidates) }
     sentenceText = sentence
@@ -486,7 +480,7 @@ final class PanelModel {
     translate(waitForDownload: true)
   }
 
-  /// Marks each word as known / already in Anki / new, then preselects up to `maxWordsToOpen` new words.
+  /// Marks each word as known / already in Anki / new / not in the dictionary, for its tag.
   private func checkCandidates(_ candidates: [WordExtractor.Candidate]) async {
     let known = app.knownWords
     if app.deckStats.isEmpty || app.noteTypeFields.isEmpty { await app.refreshAnki() }
@@ -513,28 +507,6 @@ final class PanelModel {
     }
     guard !Task.isCancelled else { return }
     candidateStatus = status
-    selectedCandidates = Self.defaultSelection(candidates, status: status, known: known)
-  }
-
-  nonisolated static func defaultSelection(
-    _ candidates: [WordExtractor.Candidate], status: [String: CandidateStatus], known: Set<String>
-  ) -> Set<String> {
-    let fresh = candidates.filter { candidate in
-      guard candidate.inDictionary else { return false }
-      return switch status[candidate.id] {
-      case .inAnki, .known: false
-      default: !known.contains(candidate.word)
-      }
-    }
-    return Set(fresh.prefix(maxWordsToOpen).map(\.id))
-  }
-
-  func toggle(_ candidate: WordExtractor.Candidate) {
-    if selectedCandidates.contains(candidate.id) {
-      selectedCandidates.remove(candidate.id)
-    } else if selectedCandidates.count < Self.maxWordsToOpen {
-      selectedCandidates.insert(candidate.id)
-    }
   }
 
   /// Shows `candidate` in the Word preview. Local only: nothing is sent, and History records nothing.
@@ -555,12 +527,6 @@ final class PanelModel {
     guard case .sentence(let candidates, _) = lookup, !candidates.isEmpty else { return false }
     listFocusRequest += 1
     return true
-  }
-
-  /// The selected words, in sentence order, to open as panels.
-  var wordsToOpen: [String] {
-    guard case .sentence(let candidates, _) = lookup else { return [] }
-    return candidates.filter { selectedCandidates.contains($0.id) }.map(\.word)
   }
 
   // MARK: Anki
