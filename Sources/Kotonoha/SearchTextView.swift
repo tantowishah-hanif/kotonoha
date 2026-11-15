@@ -1,0 +1,76 @@
+import AppKit
+import SwiftUI
+
+/// The panel's search box: a TextKit 1 text view. SwiftUI's TextField/TextEditor use TextKit 2, which
+/// balances wrapped lines (19/18/19 characters instead of filling 24/25/7), leaving a wide empty margin on the
+/// right for long Japanese sentences; TextKit 1 fills each line. Return submits; Shift-Return adds a line break.
+struct SearchTextView: NSViewRepresentable {
+  @Binding var text: String
+  var onSubmit: () -> Void
+
+  func makeCoordinator() -> Coordinator { Coordinator(self) }
+
+  func makeNSView(context: Context) -> NSScrollView {
+    let textView = NSTextView(usingTextLayoutManager: false)
+    textView.delegate = context.coordinator
+    textView.font = NSFont.preferredFont(forTextStyle: .title3)
+    textView.isRichText = false
+    textView.allowsUndo = true
+    textView.drawsBackground = false
+    textView.textContainerInset = .zero
+    textView.textContainer?.lineFragmentPadding = SearchFieldMetrics.textInset
+    textView.textContainer?.widthTracksTextView = true
+    textView.isVerticallyResizable = true
+    textView.isHorizontallyResizable = false
+    textView.autoresizingMask = [.width]
+    for off in [
+      \NSTextView.isAutomaticQuoteSubstitutionEnabled, \.isAutomaticDashSubstitutionEnabled,
+      \.isAutomaticTextReplacementEnabled, \.isContinuousSpellCheckingEnabled,
+      \.isGrammarCheckingEnabled,
+    ] {
+      textView[keyPath: off] = false
+    }
+    textView.string = text
+
+    let scrollView = NSScrollView()
+    scrollView.documentView = textView
+    scrollView.drawsBackground = false
+    scrollView.hasVerticalScroller = true
+    scrollView.autohidesScrollers = true
+    scrollView.borderType = .noBorder
+    // Focus the box when the panel opens, so typing replaces nothing by surprise but starts right away.
+    DispatchQueue.main.async { textView.window?.makeFirstResponder(textView) }
+    return scrollView
+  }
+
+  func updateNSView(_ scrollView: NSScrollView, context: Context) {
+    context.coordinator.parent = self
+    guard let textView = scrollView.documentView as? NSTextView else { return }
+    // Don't overwrite while the input method is composing (marked text), or edits would be lost.
+    if textView.string != text, !textView.hasMarkedText() {
+      textView.string = text
+    }
+  }
+
+  @MainActor
+  final class Coordinator: NSObject, NSTextViewDelegate {
+    var parent: SearchTextView
+
+    init(_ parent: SearchTextView) { self.parent = parent }
+
+    func textDidChange(_ notification: Notification) {
+      guard let textView = notification.object as? NSTextView else { return }
+      parent.text = textView.string
+    }
+
+    func textView(_ textView: NSTextView, doCommandBy selector: Selector) -> Bool {
+      guard selector == #selector(NSResponder.insertNewline(_:)) else { return false }
+      if NSApp.currentEvent?.modifierFlags.contains(.shift) == true {
+        textView.insertNewlineIgnoringFieldEditor(nil)
+      } else {
+        parent.onSubmit()
+      }
+      return true
+    }
+  }
+}
