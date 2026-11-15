@@ -183,7 +183,7 @@ final class PanelModel {
     aiTask?.cancel()
     let word = entry.word(matching: form)
     let reading = entry.reading(for: word)
-    let tatoeba = Self.example(entry.example(for: word), in: language)
+    let tatoeba = entry.example(for: word)
     currentEntry = (entry, word, reading)
     selectedEntryID = entry.id
     add = .idle
@@ -227,8 +227,6 @@ final class PanelModel {
 
   private func show(_ saved: HistoryEntry) {
     draft = saved.explanation
-    // Saved before Japanese mode dropped translations: everything stays Japanese.
-    if language == .japanese { draft?.example.en = "" }
     exampleSource =
       saved.aiExample ? .ai : (saved.explanation.example.ja.isEmpty ? .none : .tatoeba)
     fromHistory = true
@@ -264,7 +262,7 @@ final class PanelModel {
     let language = language
     // A Japanese definition from the local dictionary needs no AI; only a word without one asks for it.
     let needsMeaning = language == .japanese && definition?.isLocal != true
-    let fallback = kept ?? Self.example(entry.example(for: word), in: language)
+    let fallback = kept ?? entry.example(for: word)
     base.example = .init(ja: "", en: "")
     entryAI[id]?.task?.cancel()
     entryAI[id] = EntryAI(
@@ -289,27 +287,32 @@ final class PanelModel {
       }
       let start = ContinuousClock.now
       do {
-        for try await enrichment in client.enrich(
-          word: word, reading: reading, entry: entry, knownWords: knownWords, language: language,
-          needsMeaning: needsMeaning)
-        {
-          guard !Task.isCancelled, var item = entryAI[id] else { return }
-          item.draft.hint = enrichment.hint
-          if needsMeaning, !enrichment.meaning.isEmpty { item.draft.meaningEn = enrichment.meaning }
-          // Swap in the AI sentence only once its line is complete, so the Tatoeba example doesn't flicker
-          // into a half-written sentence.
-          if enrichment.exampleComplete,
-            let sentence = BoldExample.retarget(enrichment.example.ja, word: word, reading: reading)
+        // A sentence that puts the word inside a compound (野 in 野外) or doesn't mark it is rejected; the
+        // model gets it right on a second try most of the time, so it is asked once more.
+        for _ in 1...Self.exampleAttempts {
+          for try await enrichment in client.enrich(
+            word: word, reading: reading, entry: entry, knownWords: knownWords,
+            needsMeaning: needsMeaning)
           {
-            if item.source != .ai, selectedEntryID == id { metrics.aiExample = .now - start }
-            item.draft.example = .init(ja: sentence, en: enrichment.example.en)
-            item.source = .ai
+            guard !Task.isCancelled, var item = entryAI[id] else { return }
+            item.draft.hint = enrichment.hint
+            if needsMeaning, !enrichment.meaning.isEmpty {
+              item.draft.meaningEn = enrichment.meaning
+            }
+            // Swap in the AI sentence only once its line is complete, so a half-written sentence never shows.
+            if enrichment.exampleComplete,
+              let sentence = BoldExample.retarget(
+                enrichment.example.ja, word: word, reading: reading)
+            {
+              if item.source != .ai, selectedEntryID == id { metrics.aiExample = .now - start }
+              item.draft.example = .init(ja: sentence, en: enrichment.example.en)
+              item.source = .ai
+            }
+            entryAI[id] = item
+            showEntryAI(id)
           }
-          entryAI[id] = item
-          if selectedEntryID == id {
-            draft = item.draft
-            exampleSource = item.source
-          }
+          guard !Task.isCancelled else { return }
+          if entryAI[id]?.source == .ai { break }
         }
         guard !Task.isCancelled, let item = entryAI[id] else { return }
         if selectedEntryID == id { metrics.aiDone = .now - start }
@@ -373,8 +376,7 @@ final class PanelModel {
     }
     let language = language
     startAI { [weak self] client in
-      var explanation = try await client.explain(word: word, language: language)
-      if language == .japanese { explanation.example.en = "" }
+      let explanation = try await client.explain(word: word, language: language)
       guard let self, !Task.isCancelled else { return }
       guard explanation.isWord else { throw NotAWord(reason: explanation.reason) }
       draft = explanation
@@ -569,14 +571,12 @@ final class PanelModel {
     return draft.meaningEn == definition.summary()
   }
 
-  /// A Tatoeba example as the Explanation language shows it: no English translation in Japanese mode.
-  private static func example(_ example: Explanation.Example?, in language: ExplanationLanguage)
-    -> Explanation.Example?
-  {
-    guard var example else { return nil }
-    if language == .japanese { example.en = "" }
-    return example
-  }
+  /// Calls per i+1 example: one more when the first sentence is rejected.
+  static let exampleAttempts = 2
+
+  /// Japanese mode shows no example translation in the panel. It's still kept: the card has it behind
+  /// "Show translation".
+  var hidesExampleTranslation: Bool { language == .japanese }
 
   // MARK: Anki
 

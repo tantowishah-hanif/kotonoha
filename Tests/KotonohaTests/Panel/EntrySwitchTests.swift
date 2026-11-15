@@ -27,6 +27,35 @@ import Testing
     return (ClaudeCodeClient(executable: script), log)
   }
 
+  /// A stand-in `claude` whose first answer doesn't contain the word (rejected) and later answers do.
+  private func fakeClaudeRejectedFirst() throws -> (ClaudeCodeClient, URL) {
+    let dir = FileManager.default.temporaryDirectory.appending(path: "kb-fake-\(UUID())")
+    try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+    let log = dir.appending(path: "calls.log")
+    let bad =
+      #"{"type":"result","is_error":false,"result":"EXAMPLE: 授業を<b>見た</b>。\nTRANSLATION: I saw the class.\nHINT: h"}"#
+    let good =
+      #"{"type":"result","is_error":false,"result":"EXAMPLE: <b>生物</b>を見た。\nTRANSLATION: I saw it.\nHINT: h"}"#
+    let script = dir.appending(path: "claude")
+    try """
+    #!/bin/sh
+    echo call >> '\(log.path)'
+    if [ "$(wc -l < '\(log.path)')" -le 1 ]; then printf '%s\\n' '\(bad)'; else printf '%s\\n' '\(good)'; fi
+    """.write(to: script, atomically: true, encoding: .utf8)
+    try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: script.path)
+    return (ClaudeCodeClient(executable: script), log)
+  }
+
+  @Test func aRejectedSentenceIsAskedOnceMore() async throws {
+    let (client, log) = try fakeClaudeRejectedFirst()
+    let m = try model(client)
+    m.open(with: "生物")
+    #expect(await eventually(timeout: .seconds(5)) { m.ai == .done })
+    #expect(m.exampleSource == .ai)
+    #expect(m.draft?.example.ja == "<b>生物</b>を見た。")
+    #expect(calls(log) == 2)
+  }
+
   private func calls(_ log: URL) -> Int {
     ((try? String(contentsOf: log, encoding: .utf8)) ?? "").split(separator: "\n").count
   }
