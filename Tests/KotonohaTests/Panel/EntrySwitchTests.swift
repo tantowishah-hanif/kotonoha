@@ -84,18 +84,35 @@ import Testing
     #expect(calls(log) == 2)
   }
 
+  @Test func regenerateShowsProgressNotTheOldExample() async throws {
+    let (client, log) = try fakeClaude()
+    let m = try model(client)
+    m.open(with: "生物")
+    #expect(await eventually(timeout: .seconds(5)) { m.ai == .done })
+    #expect(m.exampleSource == .ai)
+    #expect(m.canRegenerate)
+    m.regenerate()
+    #expect(m.isAIRunning)
+    #expect(m.draft?.example.ja == "")  // the old AI example is gone while the new one is written
+    #expect(m.canRegenerate == false)
+    #expect(await eventually(timeout: .seconds(5)) { m.ai == .done })
+    #expect(m.draft?.example.ja == "<b>生物</b>を見た。")
+    #expect(calls(log) == 2)
+  }
+
   @Test func aFailedCallFallsBackToTheDictionaryExample() async throws {
     let (client, log) = try fakeClaude(fails: true)
     let m = try model(client)
     m.open(with: "生物")
     let first = try #require(m.selectedEntryID)
-    let tatoeba = m.draft?.example
+    #expect(m.draft?.example.ja == "")  // while AI works, progress shows, not the dictionary example
+    #expect(m.exampleSource == .none)
     #expect(
       await eventually(timeout: .seconds(5)) {
         if case .failed = m.ai { true } else { false }
       })
-    #expect(m.exampleSource == .tatoeba)
-    #expect(m.draft?.example == tatoeba)
+    #expect(m.exampleSource == .tatoeba)  // the dictionary example only as the fallback
+    #expect(BoldExample.plain(m.draft?.example.ja ?? "") == "生物の授業。")
     let second = try #require(try entryIDs(m).first { $0 != first })
     m.select(entryID: second)
     m.select(entryID: first)  // the failure is kept; Regenerate retries, switching doesn't

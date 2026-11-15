@@ -47,7 +47,7 @@ An Example that Claude writes using only Known words plus the target Word, so th
 _Avoid_: Personalized example, comprehensible input
 
 **Checked deck**:
-An Anki deck searched for duplicates before adding. Every card in it counts, reviewed or not.
+An Anki deck searched for duplicates before adding. Every card in it counts, reviewed or not. Kotonoha's own deck is always one.
 _Avoid_: Duplicate deck, excluded deck
 
 **Enrichment**:

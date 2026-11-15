@@ -123,11 +123,11 @@ final class AppSettings {
     return stats.filter { deck in !names.contains { $0.hasPrefix(deck.name + "::") } }
   }
 
-  /// Default Checked decks: every started leaf deck, plus Kotonoha's own deck.
+  /// Checked decks: the chosen ones (default: every started leaf deck), always plus Kotonoha's own deck, so
+  /// a word is never added twice even if the deck was renamed or created after the choice was saved.
   func resolvedCheckedDecks(_ stats: [AnkiClient.DeckStats]) -> [String] {
-    if let checkedDecks { return checkedDecks }
-    let started = Self.leafDecks(stats).filter { $0.started > 0 }.map(\.name)
-    return started.contains(deck) ? started : started + [deck]
+    let chosen = checkedDecks ?? Self.leafDecks(stats).filter { $0.started > 0 }.map(\.name)
+    return chosen.contains(deck) ? chosen : chosen + [deck]
   }
 
   /// Default Known-word modes: started leaf decks count their started cards; unstarted JLPT N5/N4 decks count

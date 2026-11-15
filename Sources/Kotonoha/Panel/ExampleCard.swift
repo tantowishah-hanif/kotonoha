@@ -10,26 +10,28 @@ struct ExampleCard: View {
     VStack(alignment: .leading, spacing: 6) {
       HStack(spacing: 6) {
         Text(tr("EXAMPLE")).font(.caption2.weight(.semibold)).foregroundStyle(.secondary)
-        Spacer()
-        if model.fromHistory {
-          SourceTag(tr("From history"))
-          if model.app.settings.aiEnabled {
-            Button(tr("Regenerate")) { model.regenerate() }
-              .buttonStyle(.link).font(.caption2)
-          }
-        }
         switch model.exampleSource {
         case .tatoeba: SourceTag("Tatoeba")
         case .ai: SourceTag("i+1 · AI")
         case .none: EmptyView()
         }
+        if model.fromHistory { SourceTag(tr("From history")) }
+        Spacer()
+        if model.canRegenerate {
+          Button {
+            model.regenerate()
+          } label: {
+            Label(tr("Regenerate"), systemImage: "arrow.clockwise")
+          }
+          .buttonStyle(.borderless)
+          .font(.caption)
+          .help(tr("Ask AI for a new example"))
+        }
       }
       if draft.example.ja.isEmpty {
-        Text(
-          model.isAIRunning
-            ? tr("AI is writing an example…") : tr("No example in the dictionary for this word.")
-        )
-        .foregroundStyle(.tertiary)
+        if !model.isAIRunning {
+          Text(tr("No example in the dictionary for this word.")).foregroundStyle(.tertiary)
+        }
       } else {
         BoldExampleText(draft.example.ja)
         if !draft.example.en.isEmpty {

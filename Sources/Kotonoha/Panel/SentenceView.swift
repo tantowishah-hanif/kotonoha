@@ -14,18 +14,8 @@ struct SentenceView: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 10) {
-      if let phrase {
-        Label(
-          tr("「%@」 isn't one dictionary word. Words in it:", phrase),
-          systemImage: "text.magnifyingglass"
-        )
-        .font(.headline)
-      } else {
-        Label(tr("Words in this sentence"), systemImage: "text.magnifyingglass").font(.headline)
-      }
+      Label(tr("Words in this sentence"), systemImage: "text.magnifyingglass").font(.headline)
       SentenceTranslationView(model: model)
-      Text(tr("Done on this Mac. The sentence isn't sent to AI or saved."))
-        .font(.caption).foregroundStyle(.secondary)
       if candidates.isEmpty {
         Text(tr("No dictionary words found in this sentence.")).foregroundStyle(.secondary)
       } else {
@@ -45,17 +35,10 @@ struct SentenceView: View {
           WordPreview(model: model, content: content, open: { openWords([$0]) })
         }
       }
-      if let phrase, model.app.settings.aiEnabled {
-        if model.canAskAI {
-          Button(tr("Ask AI about 「%@」", phrase)) { model.askAIAnyway() }
-            .buttonStyle(.link)
-            .font(.callout)
-        } else {
-          Label(
-            tr("Only single words go to AI. Open the words above instead."), systemImage: "lock"
-          )
-          .font(.caption).foregroundStyle(.secondary)
-        }
+      if let phrase, model.app.settings.aiEnabled, model.canAskAI {
+        Button(tr("Ask AI about 「%@」", phrase)) { model.askAIAnyway() }
+          .buttonStyle(.link)
+          .font(.callout)
       }
     }
   }

@@ -1,6 +1,7 @@
 import SwiftUI
 
-/// Setup problems, the AI on/off privacy line, and the History / Library / Settings buttons.
+/// Setup problems and the AI on/off privacy line. History, Library and Settings are in the menu bar menu;
+/// their shortcuts (⌘Y, ⌘L, ⌘,) still work from the panel through invisible buttons.
 struct PanelFooter: View {
   let model: PanelModel
   let openSettings: () -> Void
@@ -17,34 +18,26 @@ struct PanelFooter: View {
       ) { problem in
         Label(problem, systemImage: "wrench.adjustable").font(.caption).foregroundStyle(.orange)
       }
-      HStack(spacing: 12) {
-        Text(
-          model.app.settings.aiEnabled
-            ? tr("AI on · only the word and its dictionary entry are sent")
-            : tr("AI off · everything stays on this Mac")
-        )
-        .lineLimit(2)
-        Spacer()
-        footerButton(tr("History"), key: "⌘Y", action: openHistory)
-          .keyboardShortcut("y", modifiers: .command)
-        footerButton(tr("Library"), key: "⌘L", action: openLibrary)
-          .keyboardShortcut("l", modifiers: .command)
-        footerButton(tr("Settings"), key: "⌘,", action: openSettings)
-          .keyboardShortcut(",", modifiers: .command)
-      }
-      .buttonStyle(.plain)
+      Text(
+        model.app.settings.aiEnabled
+          ? tr("AI on · only the word and its dictionary entry are sent")
+          : tr("AI off · everything stays on this Mac")
+      )
+      .lineLimit(2)
       .font(.caption)
       .foregroundStyle(.secondary)
     }
+    .background { shortcuts }
   }
 
-  private func footerButton(_ title: String, key: String, action: @escaping () -> Void) -> some View
-  {
-    Button(action: action) {
-      HStack(spacing: 3) {
-        Text(title)
-        KeyHint(key)
-      }
+  private var shortcuts: some View {
+    ZStack {
+      Button(tr("History"), action: openHistory).keyboardShortcut("y", modifiers: .command)
+      Button(tr("Library"), action: openLibrary).keyboardShortcut("l", modifiers: .command)
+      Button(tr("Settings"), action: openSettings).keyboardShortcut(",", modifiers: .command)
     }
+    .opacity(0)
+    .allowsHitTesting(false)
+    .accessibilityHidden(true)
   }
 }

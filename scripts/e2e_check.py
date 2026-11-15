@@ -149,6 +149,9 @@ add = results["add"]
 check("added" in add.get("result", ""), f"add flow: {add.get('result')}")
 check("blocked" in add.get("duplicateAfterwards", ""), "re-lookup after Add → Already in Anki")
 check(add.get("canAddAfterwards") is False, "Add disabled after adding")
+check("blocked" in add.get("duplicateAfterReselect", ""), f"re-selecting the added entry → still Already in Anki ({add.get('duplicateAfterReselect')})")
+check(add.get("canAddAfterReselect") is False, "Add stays disabled after switching entries and back")
+check(add.get("deckCardsAfter", 0) > add.get("deckCardsBefore", 0), f"deck card count refreshes after Add ({add.get('deckCardsBefore')} → {add.get('deckCardsAfter')})")
 
 panels = results.get("panels", {})
 check(panels.get("afterThreeWords") == 3, f"three words → three panels ({panels.get('afterThreeWords')})")

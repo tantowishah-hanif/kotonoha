@@ -110,7 +110,7 @@ import Testing
     m.copiedText = "検討"
     m.textChanged()
     #expect(await eventually { m.draft?.dictionaryForm == "検討" })
-    #expect(m.ai == .idle)  // not asked yet
+    #expect(m.isAIRunning)  // progress shows, but Claude isn't asked yet (no attempt has failed)
     m.copiedText = "検討さ"  // still typing: the pending AI call is cancelled
     m.textChanged()
     let attempted = await eventually {
