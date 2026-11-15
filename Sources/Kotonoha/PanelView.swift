@@ -29,18 +29,20 @@ struct PanelView: View {
         .padding(.top, 3)
       // TextKit 1 view: SwiftUI's text fields (TextKit 2) balance wrapped lines and leave the right side empty.
       // Grows with the text up to 3 lines, then scrolls. Return looks up; Shift-Return adds a line break.
-      SearchTextView(text: $model.copiedText, onSubmit: { model.lookUp() })
-        .frame(height: SearchFieldMetrics.height(for: model.copiedText))
-        .overlay(alignment: .topLeading) {
-          if model.copiedText.isEmpty {
-            Text(tr("Japanese word or sentence"))
-              .font(.title3)
-              .foregroundStyle(.tertiary)
-              .padding(.leading, SearchFieldMetrics.textInset)
-              .allowsHitTesting(false)
-          }
+      SearchTextView(
+        text: $model.copiedText, isComposing: $model.isComposing, onSubmit: { model.lookUp() }
+      )
+      .frame(height: SearchFieldMetrics.height(for: model.copiedText))
+      .overlay(alignment: .topLeading) {
+        if model.showsPlaceholder {
+          Text(tr("Japanese word or sentence"))
+            .font(.title3)
+            .foregroundStyle(.tertiary)
+            .padding(.leading, SearchFieldMetrics.textInset)
+            .allowsHitTesting(false)
         }
-        .onChange(of: model.copiedText) { model.textChanged() }
+      }
+      .onChange(of: model.copiedText) { model.textChanged() }
       Button {
         model.copiedText = ""
         model.lookUp()

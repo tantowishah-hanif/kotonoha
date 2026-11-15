@@ -46,6 +46,13 @@ check(case("name").get("lookup") == "name", "佐藤 → name")
 check(case("unknown").get("lookup") == "notFound", "ログラス → not found")
 check(case("unknown").get("ai") == "idle", "ログラス is not sent to Claude automatically")
 
+# Japanese input method: the placeholder hides while text is being composed (not yet committed).
+composing = results.get("composing", {})
+check(composing.get("placeholderBefore") is True, f"composing: placeholder shown in an empty box ({composing})")
+check(composing.get("placeholderWhileComposing") is False, f"composing: placeholder hidden while composing ({composing})")
+check(composing.get("textWhileComposing") == "", "composing: marked text isn't looked up before it's committed")
+check(composing.get("placeholderAfterCancel") is True, "composing: placeholder back after cancelling")
+
 # Dictionary results.
 check(case("inflected").get("word") == "検討", "検討させていただきます → 検討")
 check(case("humble").get("word") == "伺う", "伺いました → 伺う")
