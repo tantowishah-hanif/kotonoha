@@ -56,8 +56,8 @@ import Testing
     #expect(m.lookup == .blocked(tr("Japanese words only.")))
     m.open(with: "佐藤")
     #expect(m.lookup == .name(word: "佐藤", type: "surname"))
-    m.open(with: "ログラス")
-    #expect(m.lookup == .notFound(word: "ログラス"))
+    m.open(with: "ノートラス")
+    #expect(m.lookup == .notFound(word: "ノートラス"))
     #expect(m.ai == .idle)  // unknown words are only sent on an explicit click
   }
 

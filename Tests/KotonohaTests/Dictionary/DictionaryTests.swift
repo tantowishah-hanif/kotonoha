@@ -25,7 +25,7 @@ import Testing
             entry(["伺う"], [("うかがう", ["*"])], pos: ["v5u"], misc: ["hum"], glosses: ["to visit"])
           ),
           (6, true, entry(["書く"], [("かく", ["*"])], pos: ["v5k"], glosses: ["to write"])),
-          (7, true, entry([], [("ログ", ["*"])], pos: ["n"], glosses: ["log"])),
+          (7, true, entry([], [("ノート", ["*"])], pos: ["n"], glosses: ["notebook"])),
           (8, true, entry(["お疲れ様"], [("おつかれさま", ["*"])], pos: ["int"], glosses: ["good work"])),
           (9, true, entry(["食べる"], [("たべる", ["*"])], pos: ["v1"], glosses: ["to eat"])),
         ],
@@ -57,7 +57,7 @@ import Testing
   }
 
   @Test func doesNotMatchKatakanaPrefixOfUnknownName() {
-    #expect(lookup.lookUp("ログラス") == .notFound)
+    #expect(lookup.lookUp("ノートラス") == .notFound)
   }
 
   @Test func detectsNames() {

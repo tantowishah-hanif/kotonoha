@@ -45,7 +45,7 @@ struct UnavailableTranslator: SentenceTranslator {
 /// A canned translation, for end-to-end snapshots and tests.
 struct FixedTranslator: SentenceTranslator {
   var availability: TranslatorStatus = .installed
-  var text = "The abilities I want to grow at Loglass"
+  var text = "The abilities I want to grow at work"
 
   func status() async -> TranslatorStatus { availability }
   func translate(_ text: String) async throws -> String { self.text }

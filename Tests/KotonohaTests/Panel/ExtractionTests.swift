@@ -33,8 +33,8 @@ import Testing
   @Test func slackEmojiCodesAreRemovedBeforeExtracting() throws {
     let m = PanelModel(app: try makeApp())
     let slack =
-      ":zyuuyou:リマインド:zyuuyou:\n"
-      + String(repeating: "稟議の確認が必要です。:big_kansha::dogeza_neko1:\n", count: 12)
+      ":warning:リマインド:warning:\n"
+      + String(repeating: "稟議の確認が必要です。:pray::tada:\n", count: 12)
     #expect(slack.count > WordExtractor.maxSentenceLength)
     m.open(with: slack)
     let candidates = try #require(

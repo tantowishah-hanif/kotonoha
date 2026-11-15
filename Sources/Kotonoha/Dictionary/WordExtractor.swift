@@ -11,7 +11,7 @@ struct WordExtractor: Sendable {
     let word: String
     let reading: String
     let meaning: String
-    /// False for a katakana word JMdict doesn't have (デモテナント, ログラス): listed, never preselected.
+    /// False for a katakana word JMdict doesn't have (テストサーバー, ノートラス): listed, never preselected.
     var inDictionary = true
     var id: String { "\(word)|\(reading)" }
   }
@@ -47,7 +47,7 @@ struct WordExtractor: Sendable {
       for end in stride(from: min(index + Self.maxSpan, tokens.count) - 1, through: index, by: -1) {
         let range = tokens[index].lowerBound..<tokens[end].upperBound
         let surface = String(sentence[range])
-        // A match cutting through a katakana run (ログ inside ログラス) is a fragment of an unknown word.
+        // A match cutting through a katakana run (ノート inside ノートラス) is a fragment of an unknown word.
         guard !Self.splitsKatakanaRun(range, in: sentence),
           let (form, entries) = lookup.match(surface)
         else { continue }

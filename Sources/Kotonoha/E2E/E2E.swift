@@ -13,7 +13,7 @@ enum E2E {
     Case(name: "empty", text: ""),
     Case(name: "sentence", text: "お客様のご要望を確認したうえで、対応方針を検討させていただきます。"),
     Case(name: "long-katakana", text: "ソフトウェアエンジニア"),
-    Case(name: "phrase-with-name", text: "ログラスで成長させたい能力"),
+    Case(name: "phrase-with-name", text: "ノートラスで成長させたい能力"),
     Case(name: "phrase", text: "成長させたい能力"),
     Case(name: "colon-sentence", text: "日本語： 日本語でのコミュニケーションをさらに高め、チーム内での議論や意思決定にも積極的に参加できるようになる。"),
     Case(
@@ -22,7 +22,7 @@ enum E2E {
     Case(name: "english", text: "approval"),
     Case(name: "too-long", text: String(repeating: "検討", count: 160)),  // over the 300-character extraction limit
     Case(name: "name", text: "佐藤"),
-    Case(name: "unknown", text: "ログラス"),
+    Case(name: "unknown", text: "ノートラス"),
     Case(name: "inflected", text: "検討させていただきます"),
     Case(name: "humble", text: "伺いました"),
     Case(name: "homograph", text: "生物"),
@@ -34,11 +34,11 @@ enum E2E {
     Case(name: "work-handle", text: "対応"),
     Case(name: "work-roger", text: "了解"),
     Case(name: "single-kanji", text: "野"),  // の, not inside 野球
-    Case(name: "katakana-compound", text: "削除対象デモテナントの担当者を確認します"),  // デモ+テナント, not in JMdict
+    Case(name: "katakana-compound", text: "新しいテストサーバーの担当者を確認します"),  // テスト+サーバー, not in JMdict
     Case(
       name: "slack-emoji",
-      text: ":zyuuyou:リマインド:zyuuyou:\n"
-        + String(repeating: "お客様のご要望を確認しました。:big_kansha::dogeza_neko1:\n", count: 9)),
+      text: ":warning:リマインド:warning:\n"
+        + String(repeating: "お客様のご要望を確認しました。:pray::tada:\n", count: 9)),
   ]
 
   /// Rare words, so at least one isn't in the user's decks; the first not already in Anki is added.
@@ -147,7 +147,7 @@ enum E2E {
   /// Words missing from JMdict, explained only after the explicit "Ask AI" click.
   private static func askAIFlow(_ app: AppDelegate, output: URL) async -> [[String: Any]] {
     var results: [[String: Any]] = []
-    for (name, text) in [("ask-name", "ログラス"), ("ask-compound", "未学習")] {
+    for (name, text) in [("ask-name", "ノートラス"), ("ask-compound", "未学習")] {
       app.showPanel(text: text)
       await settle(front(app).model)
       let start = Date()
@@ -296,7 +296,7 @@ enum E2E {
       app.closeAllPanels()
       app.settings.hideTranslation = hide
       app.state.translator = FixedTranslator(availability: availability)
-      app.showPanel(text: "ログラスで成長させたい能力")
+      app.showPanel(text: "ノートラスで成長させたい能力")
       let model = front(app).model
       _ = await waitUntil(timeout: 5) {
         model.sentenceTranslation != .running && model.sentenceTranslation != .idle

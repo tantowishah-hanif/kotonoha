@@ -21,13 +21,13 @@ import Testing
   @Test func aPhraseIsTranslatedNextToItsWords() async throws {
     let translator = RecordingTranslator()
     let m = try model(translator)
-    m.open(with: "ログラスで成長させたい能力")
-    #expect(await eventually { m.sentenceTranslation == .done("EN: ログラスで成長させたい能力") })
+    m.open(with: "ノートラスで成長させたい能力")
+    #expect(await eventually { m.sentenceTranslation == .done("EN: ノートラスで成長させたい能力") })
     guard case .sentence(let candidates, _) = m.lookup else {
       Issue.record("expected the word list, got \(m.lookup)")
       return
     }
-    #expect(candidates.map(\.word) == ["ログラス", "成長", "能力"])
+    #expect(candidates.map(\.word) == ["ノートラス", "成長", "能力"])
     #expect(m.metrics.translation != nil)
   }
 

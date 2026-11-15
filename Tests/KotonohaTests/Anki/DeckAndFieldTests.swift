@@ -37,8 +37,8 @@ import Testing
     typealias Hit = AnkiClient.DuplicateHit
     #expect(PanelModel.duplicate(from: [], reading: "りんぎ") == .none)
     #expect(
-      PanelModel.duplicate(from: [Hit(deck: "ログラス", reading: nil)], reading: "せんい")
-        == .blocked(deck: "ログラス"))
+      PanelModel.duplicate(from: [Hit(deck: "Work", reading: nil)], reading: "せんい")
+        == .blocked(deck: "Work"))
     #expect(
       PanelModel.duplicate(from: [Hit(deck: "N3", reading: "セイブツ")], reading: "せいぶつ")
         == .blocked(deck: "N3"))
@@ -54,23 +54,23 @@ import Testing
       .init(name: "Ankidrone::1. JLPT Tango N5", total: 5, started: 0),
       .init(name: "Ankidrone::3. JLPT Tango N3", total: 3, started: 3),
       .init(name: "Ankidrone::5. JLPT Tango N1", total: 2, started: 0),
-      .init(name: "ログラス", total: 9, started: 2),
+      .init(name: "Work", total: 9, started: 2),
     ]
     #expect(AppSettings.leafDecks(stats).map(\.name).contains("Ankidrone") == false)
     #expect(
       settings.resolvedCheckedDecks(stats) == [
-        "Ankidrone::3. JLPT Tango N3", "ログラス", NoteType.deck,
+        "Ankidrone::3. JLPT Tango N3", "Work", NoteType.deck,
       ])
     #expect(
       settings.resolvedKnownWordModes(stats)
         == [
           "Ankidrone::1. JLPT Tango N5": .all, "Ankidrone::3. JLPT Tango N3": .started,
-          "ログラス": .started,
+          "Work": .started,
         ])
     // A saved choice without Kotonoha's own deck (renamed, or chosen before it existed) still checks it:
     // otherwise the same word could be added twice.
-    settings.checkedDecks = ["ログラス"]
-    #expect(settings.resolvedCheckedDecks(stats) == ["ログラス", NoteType.deck])
+    settings.checkedDecks = ["Work"]
+    #expect(settings.resolvedCheckedDecks(stats) == ["Work", NoteType.deck])
   }
 
   @Test func knownWordsCacheExpiresAndFollowsDeckChoice() throws {

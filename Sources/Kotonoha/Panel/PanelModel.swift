@@ -353,8 +353,8 @@ final class PanelModel {
   }
 
   /// Only a single word may go to AI as a whole. A phrase made of dictionary words joined by hiragana
-  /// (particles, inflections: ログラスで成長させたい能力) is a sentence: its words can be opened, but it is never
-  /// sent whole. A kanji/katakana compound (未学習) or text with no dictionary words in it (ログラス) is a word.
+  /// (particles, inflections: ノートラスで成長させたい能力) is a sentence: its words can be opened, but it is never
+  /// sent whole. A kanji/katakana compound (未学習) or text with no dictionary words in it (ノートラス) is a word.
   var canAskAI: Bool {
     switch lookup {
     case .notFound: true
@@ -453,7 +453,7 @@ final class PanelModel {
       return false
     }
     let candidates = WordExtractor(store: store, language: language).extract(sentence)
-    // Only unknown katakana (デモテナント itself): show "not found" and Ask AI, not a list of itself.
+    // Only unknown katakana (テストサーバー itself): show "not found" and Ask AI, not a list of itself.
     if phrase != nil, !candidates.contains(where: \.inDictionary) { return false }
     lookup = .sentence(candidates: candidates, phrase: phrase)
     candidateStatus = Dictionary(uniqueKeysWithValues: candidates.map { ($0.id, .checking) })
