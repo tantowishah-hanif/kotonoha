@@ -133,6 +133,15 @@ if mode in ("on", "ja"):
     check(history.get("ai", "").startswith("idle"), "reopening from History makes no Claude call")
     check((history.get("lookupMs") or 999) < 100, f"reopen from History is instant ({history.get('lookupMs')} ms)")
 
+if mode in ("on", "ja"):
+    running = [c for c in found if c.get("aiRunning")]
+    check(len(running) >= len(found) - 1, f"AI on: the AI call starts right away ({len(running)}/{len(found)} running at open)")
+    check(
+        all(c.get("exampleWhileRunning") == "" and c.get("sourceWhileRunning") == "none" for c in running),
+        "AI on: progress shows while the call runs, no Tatoeba/old example "
+        f"({[c['name'] for c in running if c.get('exampleWhileRunning')]})",
+    )
+
 if mode == "ja":
     check(results.get("japaneseUI") is True, "Japanese interface")
     check(results.get("explanationLanguage") == "japanese", "Japanese explanations")
