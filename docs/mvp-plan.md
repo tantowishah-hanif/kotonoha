@@ -21,9 +21,10 @@ Environment: macOS 26.7 arm64, **Command Line Tools only (no Xcode)**, Swift 6.3
 ```
 Copy a word anywhere (⌘C) → press ⌥Space
   → floating panel looks the copied text up in JMdict at once (~1–3 ms):
-    Word, Reading, Meaning, Formality level, and a Tatoeba example (Word bold)
+    Word, Reading, Meaning, Formality level, and (AI off) a Tatoeba example (Word bold)
   → several entries (生物: せいぶつ / なまもの) → pick one (common first, first preselected)
-  → AI on: an i+1 example replaces the Tatoeba one (~1.8 s median); a tag says which one is shown
+  → AI on: the example area shows progress until the i+1 example arrives (~2 s median); Tatoeba only if
+    the call fails; a tag says which one is shown
   → ☑ JP→EN (default) ☐ EN→JP → [Add to Anki] (⌘Return) → 1 note, 1–2 cards in the Kotonoha deck
 Not in JMdict → with AI on, "Ask AI anyway" (full AI explanation, 5–11 s); never sent automatically
 JMnedict name (surname, company…) → shown as a name, not explained

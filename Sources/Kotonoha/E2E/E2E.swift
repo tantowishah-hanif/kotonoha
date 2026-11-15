@@ -62,11 +62,18 @@ enum E2E {
       var caseResults: [[String: Any]] = []
       for item in cases {
         app.showPanel(text: item.text)
+        // With AI on, while the call runs the example area shows progress, not a dictionary example.
+        let started = front(app).model
+        let whileRunning: [String: Any] = [
+          "aiRunning": started.isAIRunning, "exampleWhileRunning": started.draft?.example.ja ?? "",
+          "sourceWhileRunning": "\(started.exampleSource)",
+        ]
         await settle(front(app).model)
         let file = "panel-\(item.name).png"
         snapshot(front(app).window, to: output.appending(path: file))
         caseResults.append(
-          summary(front(app).model, name: item.name, text: item.text, snapshot: file))
+          summary(front(app).model, name: item.name, text: item.text, snapshot: file)
+            .merging(whileRunning) { current, _ in current })
       }
       results["cases"] = caseResults
       results["composing"] = await composingFlow(app, output: output)

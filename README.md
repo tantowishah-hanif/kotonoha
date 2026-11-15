@@ -113,7 +113,7 @@ Press **⌘,** to open Settings, go to the **AI** section and turn on **Use AI f
 ### Everyday use
 
 1. Select a Japanese word in any app and press ⌘C.
-2. Press **⌥Space**. The panel shows the dictionary result and an example right away. You can also type or paste in the panel's search field: it looks up as you type, grows to 3 lines for long sentences (then scrolls), and Shift-Return adds a line break. With AI on, the example area shows progress until the i+1 example arrives (usually within a few seconds); if AI fails, the dictionary example is shown instead. The tag says which one you're seeing, and **Regenerate** asks for a new one.
+2. Press **⌥Space**. The panel shows the dictionary result right away, with an example sentence (with AI on, see below). You can also type or paste in the panel's search field: it looks up as you type, grows to 3 lines for long sentences (then scrolls), and Shift-Return adds a line break. With AI on, the example area shows progress until the i+1 example arrives (usually within a few seconds); if AI fails, the dictionary example is shown instead. The tag says which one you're seeing, and **Regenerate** asks for a new one.
 3. If the word has several entries (`生物`: せいぶつ / なまもの), pick the one you mean.
 4. Choose **JP→EN** (default) and/or **EN→JP**, then click **Add to Anki** (⌘Return). Esc closes the panel.
 5. A sentence or phrase shows its English translation (made on this Mac) and the dictionary words in it. Click a word to read its meanings and example in the Word preview below the list, without opening anything (or press Tab, then ↑/↓). To open a word in its own panel (to add it to Anki), click its ↗ or **Open in panel**, or press Return.

@@ -105,14 +105,30 @@ final class AppSettings {
       checked.removeAll { same($0) || $0.caseInsensitiveCompare(new) == .orderedSame }
       checkedDecks = checked + [new]
     }
-    if var modes = knownWordModes, let key = modes.keys.first(where: same), let mode = modes[key] {
-      modes[key] = nil
-      modes[new] = modes[new] ?? mode
-      knownWordModes = modes
-    }
+    knownWordModeFollows(from: old, to: new)
     if created, !createdDeck(new) { createdDecks.append(new) }
     if removedOld { createdDecks.removeAll(where: same) }
     deck = new
+  }
+
+  /// Choices saved under a deck name that no longer exists follow it to `new` (the KotobaBar-era
+  /// `Japanese::Kotoba`, moved before this existed). Writes nothing when no choice names `old`.
+  func choicesFollow(from old: String, to new: String) {
+    let same = { (name: String) in name.caseInsensitiveCompare(old) == .orderedSame }
+    if var checked = checkedDecks, checked.contains(where: same) {
+      checked.removeAll { same($0) || $0.caseInsensitiveCompare(new) == .orderedSame }
+      checkedDecks = checked + [new]
+    }
+    knownWordModeFollows(from: old, to: new)
+  }
+
+  private func knownWordModeFollows(from old: String, to new: String) {
+    let same = { (name: String) in name.caseInsensitiveCompare(old) == .orderedSame }
+    guard var modes = knownWordModes, let key = modes.keys.first(where: same), let mode = modes[key]
+    else { return }
+    modes[key] = nil
+    modes[new] = modes[new] ?? mode
+    knownWordModes = modes
   }
 
   // MARK: Resolved deck choices

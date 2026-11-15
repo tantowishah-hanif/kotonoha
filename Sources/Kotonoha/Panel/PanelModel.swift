@@ -61,8 +61,10 @@ final class PanelModel {
     var source: ExampleSource
     var progress: Progress
     var task: Task<Void, Never>?
-    /// The dictionary example, shown only if the AI call fails.
+    /// Shown only if the AI call fails: the dictionary example, or on Regenerate the AI example that was on
+    /// screen.
     var fallback: Explanation.Example?
+    var fallbackSource: ExampleSource = .tatoeba
   }
 
   init(app: AppState, origin: Origin = .normal) {
@@ -246,13 +248,15 @@ final class PanelModel {
     entryAI[current.entry.id] = nil
     lookupStart = .now
     fromHistory = false
-    enrich(after: .zero)
+    // A failed Regenerate keeps the AI example that was on screen rather than dropping it.
+    let shown = exampleSource == .ai ? draft?.example : nil
+    enrich(after: .zero, keepingOnFailure: shown)
   }
 
   /// Starts the i+1 call for the selected entry. It runs in the background: picking another entry doesn't
   /// stop it. Until it answers, the example shows progress (not the old or the dictionary example); on
   /// failure the dictionary example is shown instead.
-  private func enrich(after delay: Duration) {
+  private func enrich(after delay: Duration, keepingOnFailure kept: Explanation.Example? = nil) {
     guard let current = currentEntry, var base = draft else { return }
     let (entry, word, reading) = current
     let id = entry.id
@@ -260,10 +264,12 @@ final class PanelModel {
     let language = language
     // A Japanese definition from the local dictionary needs no AI; only a word without one asks for it.
     let needsMeaning = language == .japanese && definition?.isLocal != true
-    let fallback = Self.example(entry.example(for: word), in: language)
+    let fallback = kept ?? Self.example(entry.example(for: word), in: language)
     base.example = .init(ja: "", en: "")
     entryAI[id]?.task?.cancel()
-    entryAI[id] = EntryAI(draft: base, source: .none, progress: .idle, fallback: fallback)
+    entryAI[id] = EntryAI(
+      draft: base, source: .none, progress: .idle, fallback: fallback,
+      fallbackSource: kept == nil ? .tatoeba : .ai)
     showEntryAI(id)
     guard app.claude != nil || delay > .zero else {
       failAI(id, app.setup.claude ?? tr("AI unavailable."))
@@ -322,7 +328,7 @@ final class PanelModel {
     guard var item = entryAI[id] else { return }
     if item.source != .ai, let fallback = item.fallback {
       item.draft.example = fallback
-      item.source = .tatoeba
+      item.source = item.fallbackSource
     }
     entryAI[id] = item
     showEntryAI(id)
@@ -628,9 +634,12 @@ final class PanelModel {
     return false
   }
 
-  /// A new AI example can be asked for: AI on, not already running, and a dictionary word on screen.
+  /// A new AI example (or, for a word not in the dictionary, a new explanation) can be asked for: AI on, not
+  /// already running, and a result on screen.
   var canRegenerate: Bool {
-    app.settings.aiEnabled && !isAIRunning && currentEntry != nil && draft != nil
+    guard app.settings.aiEnabled, !isAIRunning, draft != nil else { return false }
+    if case .notFound = lookup { return true }
+    return currentEntry != nil
   }
 
   var canAdd: Bool {
@@ -651,6 +660,7 @@ final class PanelModel {
     Task {
       var failure: (any Error)?
       do { _ = try await app.anki.addNote(fields: fields) } catch { failure = error }
+      if failure == nil { await app.refreshDeckStats() }  // Settings' card counts, whatever is on screen now
       // The user may have moved on to another word while the note was being added.
       guard self.draft?.dictionaryForm == draft.dictionaryForm else { return }
       if let failure {
@@ -658,7 +668,6 @@ final class PanelModel {
       } else {
         add = .added(tr("Added 「%@」 (%d card(s)).", draft.dictionaryForm, cards))
         duplicate = .blocked(deck: app.settings.deck)
-        await app.refreshDeckStats()
       }
     }
   }

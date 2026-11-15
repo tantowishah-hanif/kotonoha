@@ -26,6 +26,42 @@ import Testing
     #expect(s.createdDecks == ["Work::K"])
   }
 
+  @Test(arguments: [false, true])
+  func choicesSavedUnderTheOldDeckNameFollowItOnceItIsGone(oldDeckStillExists: Bool) async throws {
+    let decks = ["Japanese", "Japanese::Kotonoha", "Mining"]
+    let anki = FakeAnki(
+      decks: oldDeckStillExists ? decks + [NoteType.legacyDeck] : decks, cards: [:])
+    let s = settings()
+    s.legacyDeckMoved = true  // moved before choices followed the move
+    s.checkedDecks = ["Mining", NoteType.legacyDeck]
+    s.knownWordModes = [NoteType.legacyDeck: .started]
+    let app = AppState(settings: s, store: try makeStore(entries: []), historyURL: nil)
+    app.ankiOverride = anki.client
+    app.setup.anki = nil
+    await app.moveLegacyDeck()
+    if oldDeckStillExists {  // still a real deck with other cards: the user's choices stay as they are
+      #expect(s.checkedDecks == ["Mining", NoteType.legacyDeck])
+      #expect(s.knownWordModes == [NoteType.legacyDeck: .started])
+    } else {
+      #expect(s.checkedDecks == ["Mining", NoteType.deck])
+      #expect(s.knownWordModes == [NoteType.deck: .started])
+    }
+  }
+
+  @Test func deckCountsRefreshFromAnki() async throws {
+    let anki = FakeAnki(
+      decks: ["Japanese", "Japanese::Kotonoha"],
+      cards: [1: .init(deck: "Japanese::Kotonoha", model: NoteType.name)])
+    let app = AppState(settings: settings(), store: try makeStore(entries: []), historyURL: nil)
+    app.ankiOverride = anki.client
+    app.setup.anki = nil
+    await app.refreshDeckStats()
+    #expect(app.deckStats.first { $0.name == "Japanese::Kotonoha" }?.total == 1)
+    anki.cards[2] = .init(deck: "Japanese::Kotonoha", model: NoteType.name)  // a card was just added
+    await app.refreshDeckStats()
+    #expect(app.deckStats.first { $0.name == "Japanese::Kotonoha" }?.total == 2)
+  }
+
   @Test func changeDeckMovesAndRemembers() async throws {
     let anki = FakeAnki(
       decks: ["Japanese", "Japanese::Kotonoha", "Mining"],

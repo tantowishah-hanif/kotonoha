@@ -100,6 +100,22 @@ import Testing
     #expect(calls(log) == 2)
   }
 
+  @Test func aFailedRegenerateKeepsTheAIExampleThatWasShown() async throws {
+    let (client, _) = try fakeClaude()
+    let m = try model(client)
+    m.open(with: "生物")
+    #expect(await eventually(timeout: .seconds(5)) { m.ai == .done })
+    let (failing, _) = try fakeClaude(fails: true)
+    m.app.claude = failing
+    m.regenerate()
+    #expect(
+      await eventually(timeout: .seconds(5)) {
+        if case .failed = m.ai { true } else { false }
+      })
+    #expect(m.exampleSource == .ai)
+    #expect(m.draft?.example.ja == "<b>生物</b>を見た。")
+  }
+
   @Test func aFailedCallFallsBackToTheDictionaryExample() async throws {
     let (client, log) = try fakeClaude(fails: true)
     let m = try model(client)

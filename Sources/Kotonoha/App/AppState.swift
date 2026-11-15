@@ -116,14 +116,21 @@ final class AppState {
   /// Once, for users still on the default deck: Kotonoha's cards in the pre-rename default deck
   /// (Japanese::Kotoba) move to the new default (Japanese::Kotonoha). Other cards there stay put.
   func moveLegacyDeck() async {
-    guard settings.deckIsDefault, !settings.legacyDeckMoved, setup.anki == nil else { return }
+    guard settings.deckIsDefault, setup.anki == nil else { return }
     do {
-      if AnkiClient.existing(NoteType.legacyDeck, in: try await anki.deckNames()) != nil {
-        _ = try await anki.moveOwnCards(
-          from: NoteType.legacyDeck, to: settings.deck, mayDeleteOld: true)
-        await refreshAnki()
+      if !settings.legacyDeckMoved {
+        if AnkiClient.existing(NoteType.legacyDeck, in: try await anki.deckNames()) != nil {
+          _ = try await anki.moveOwnCards(
+            from: NoteType.legacyDeck, to: settings.deck, mayDeleteOld: true)
+          await refreshAnki()
+        }
+        settings.legacyDeckMoved = true
       }
-      settings.legacyDeckMoved = true
+      // Checked decks and Known-word choices saved before the move still name the old deck: once it's gone,
+      // they follow Kotonoha's cards (otherwise its own cards stop counting as Known words).
+      if AnkiClient.existing(NoteType.legacyDeck, in: try await anki.deckNames()) == nil {
+        settings.choicesFollow(from: NoteType.legacyDeck, to: settings.deck)
+      }
     } catch {
       return  // Anki went away: try again next launch
     }

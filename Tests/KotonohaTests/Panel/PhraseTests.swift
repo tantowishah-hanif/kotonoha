@@ -79,6 +79,11 @@ import Testing
     m.open(with: "未学習")
     #expect(m.lookup == .notFound(word: "未学習"))
     #expect(m.draft?.meaningEn == "not yet learned")
+    // A saved Ask-AI result can be asked again (there's no Ask AI button while it is shown).
+    #expect(m.canRegenerate)
+    m.regenerate()
+    #expect(m.draft == nil)
+    #expect(m.ai != .idle)  // asked (no Claude Code in tests, so it fails)
   }
 
   @Test func aSentenceLikePhraseIsNeverSentToAIWhole() throws {
