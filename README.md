@@ -10,26 +10,107 @@ A macOS menu bar app for learning work Japanese. Copy a word anywhere, press **�
 - **English or Japanese.** The interface follows your Mac's language, and with AI on, explanations can be in Japanese (日本語で説明).
 - **Only the word leaves your Mac, and only with AI on.** Sentences are blocked before anything is looked up. Claude receives only the Word and its dictionary entry. Words that aren't in the dictionary, such as client or project names, are never sent without a click.
 
-## Requirements
+## Installation
 
-- macOS 14 or later, with Command Line Tools (`xcode-select --install`). Xcode is not needed.
-- For AI only: [Claude Code](https://claude.com/claude-code), logged in. Run `claude` once.
-- [Anki](https://apps.ankiweb.net) with the AnkiConnect add-on: Tools → Add-ons → Get Add-ons → `2055492159`, then restart Anki.
-- For sentence translation only: macOS 26, with Japanese and English downloaded once in System Settings → General → Language & Region → Translation Languages. Translation runs on the Mac; sentences are never sent to AI.
+You need macOS 14 or later. Setup takes about 10 minutes. Steps 1–3 are required. Step 4 is only needed for AI examples, and step 5 only for sentence translation.
 
-## Install
+### 1. Install Command Line Tools
+
+Open **Terminal** (Applications → Utilities → Terminal) and run:
+
+```sh
+xcode-select --install
+```
+
+Click **Install** in the window that appears and wait for it to finish. Xcode is not needed. If you see "already installed", go to the next step.
+
+### 2. Install Kotonoha
+
+In Terminal:
 
 ```sh
 git clone <this repo> && cd Kotonoha
 scripts/install.sh
 ```
 
-The script creates a local code-signing certificate ("Kotonoha Local", in your login keychain, once, so permissions survive updates), builds the app into `~/Applications`, downloads the dictionary once (about 30 MB, around 1 minute), and starts Kotonoha. The panel opens at launch, and its footer lists anything still missing.
+The script:
 
-- **Update:** `git pull && scripts/install.sh`
+- creates a local code-signing certificate ("Kotonoha Local", in your login keychain, once, so permissions survive updates)
+- builds the app into `~/Applications`
+- downloads the dictionary once (about 30 MB, around 1 minute)
+- starts Kotonoha
+
+When it finishes, it lists anything that is still missing. The panel's footer shows the same list in orange.
+
+### 3. Connect Anki
+
+Kotonoha adds cards through **AnkiConnect**, a free Anki add-on. Without it, lookups still work, but you can't add cards.
+
+1. Download and install [Anki](https://apps.ankiweb.net), then open it. If it asks, create a profile (any name).
+2. In Anki's menu bar, choose **Tools → Add-ons**.
+3. Click **Get Add-ons…**, paste this code, and click **OK**:
+
+   ```
+   2055492159
+   ```
+
+4. Quit Anki (⌘Q) and open it again. Add-ons only start after a restart.
+5. Press **⌥Space** to open Kotonoha. If the orange "Anki isn't running…" line is gone from the footer, Anki is connected.
+
+**Keep Anki open whenever you add cards.** Kotonoha talks to Anki only while Anki is running. On first connection, Kotonoha creates the `Japanese::Kotonoha` deck and the `Kotoba (JP⇄EN)` note type. It never changes your other decks or cards.
+
+Still seeing the warning?
+
+- Check that **AnkiConnect** appears in Tools → Add-ons and is enabled, then restart Anki.
+- Check that AnkiConnect answers. In Terminal, run:
+
+  ```sh
+  curl -s 127.0.0.1:8765 -d '{"action":"version","version":6}'
+  ```
+
+  If it prints a version number, AnkiConnect is running.
+- If you changed AnkiConnect's port, run `defaults write dev.kotonoha.Kotonoha AnkiConnectURL http://127.0.0.1:<port>`.
+
+### 4. Optional: set up Claude Code for AI examples
+
+AI is **off by default**, and Kotonoha works fully without it. With AI on, Claude writes an i+1 example sentence using words you already study, plus a hint for EN→JP cards. Kotonoha uses the [Claude Code](https://claude.com/claude-code) command-line tool with your own Claude login. No API key is needed. Usage counts against your Claude plan, so you need a paid plan (Pro or Max) or an Anthropic Console account.
+
+1. Install Claude Code in Terminal:
+
+   ```sh
+   curl -fsSL https://claude.ai/install.sh | bash
+   ```
+
+   Other install methods are in the [Claude Code docs](https://docs.claude.com/en/docs/claude-code/setup).
+2. Run `claude` once and log in when your browser opens. Then type `/exit`.
+3. Turn AI on in Kotonoha (see [Turn on AI](#turn-on-ai) under Usage).
+
+Kotonoha finds `claude` on its own, including installs through npm, nvm or Homebrew. If the footer says "Claude Code not found" or "isn't logged in", repeat step 2. Then reopen Settings (⌘,) so Kotonoha checks again.
+
+### 5. Optional: sentence translation
+
+Sentence translation needs macOS 26. Download Japanese and English once in **System Settings → General → Language & Region → Translation Languages**. Translation runs on your Mac, and sentences are never sent to AI.
+
+### Updating
+
+- **Update the app:** `git pull && scripts/install.sh`
 - **Refresh the dictionary:** `scripts/install.sh --update-dictionary`
 
-## Use
+## Usage
+
+### Your first card
+
+1. Open Anki (keep it running in the background).
+2. Select a Japanese word in any app, for example `会議`, and press **⌘C**.
+3. Press **⌥Space**. The panel shows the Reading, Meaning, politeness level and an example sentence.
+4. Leave **JP→EN** ticked and press **⌘Return** (or click **Add to Anki**).
+5. In Anki, open the `Japanese::Kotonoha` deck. Your card is there.
+
+### Turn on AI
+
+Press **⌘,** to open Settings, go to the **AI** section and turn on **Use AI for i+1 examples**. When "AI is ready." appears, the next word you look up gets an AI i+1 example within a couple of seconds. A tag on the example shows whether you're seeing the dictionary example or the AI one. To get explanations in Japanese, set **Explanation language** to **Japanese (日本語で説明)**.
+
+### Everyday use
 
 1. Select a Japanese word in any app and press ⌘C.
 2. Press **⌥Space**. The panel shows the dictionary result and an example right away. You can also type or paste in the panel's search field: it looks up as you type, grows to 3 lines for long sentences (then scrolls), and Shift-Return adds a line break. With AI on, an i+1 example replaces it within a couple of seconds; the tag says which one you're seeing.
@@ -47,7 +128,7 @@ The script creates a local code-signing certificate ("Kotonoha Local", in your l
 | ⌘L | Library: search, edit, add the EN→JP card, delete |
 | ⌘, | Settings: app language, hide example translations (⌘T reveals), AI on/off, explanation language, history, which decks to check for duplicates, which count as known words, the word field per note type |
 
-Cards go to the `Japanese::Kotonoha` deck with the `Kotoba (JP⇄EN)` note type, which Kotonoha creates (or updates) on launch. To use another deck, open Settings → Kotonoha deck, pick a group and a name, and click Move: Kotonoha's own cards move there (with their review history); other cards and decks are never changed, and the old deck is removed only if Kotonoha created it and it's left empty. The card shows Word, Reading, politeness level, Meaning, and the Example with its translation behind "Show translation". If AnkiConnect uses a port other than 8765, run `defaults write dev.kotonoha.Kotonoha AnkiConnectURL http://127.0.0.1:<port>`.
+Cards go to the `Japanese::Kotonoha` deck with the `Kotoba (JP⇄EN)` note type, which Kotonoha creates (or updates) on launch. To use another deck, open Settings → Kotonoha deck, pick a group and a name, and click Move: Kotonoha's own cards move there (with their review history); other cards and decks are never changed, and the old deck is removed only if Kotonoha created it and it's left empty. The card shows Word, Reading, politeness level, Meaning, and the Example with its translation behind "Show translation".
 
 ## Development
 
