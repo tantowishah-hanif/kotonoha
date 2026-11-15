@@ -1,0 +1,17 @@
+.DS_Store
+.build/
+build/
+.swiftpm/
+*.xcodeproj/
+
+# Secrets
+.env
+credentials*.json
+token_*.json
+*.pem
+
+# Claude Code: personal settings and skills stay local
+.claude/
+
+# Editor-specific
+.vscode/
