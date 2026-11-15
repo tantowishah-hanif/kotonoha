@@ -119,6 +119,11 @@ check(extraction.get("sentenceSentToAI") is False, "extraction: sentence not sen
 new_words = [s.split(":")[0] for s in extraction.get("status", []) if s.endswith(":new")]
 check(extraction.get("opened") == new_words[:5] and new_words, f"extraction: opens the New words, skips known/in-Anki ({extraction.get('status')})")
 check(len(extraction.get("opened", [])) <= 5, "extraction: at most 5 words opened")
+cands = extraction.get("candidates", [])
+check(extraction.get("previewFirst") == (cands[0] if cands else None), f"Word preview starts on the first word ({extraction.get('previewFirst')})")
+check(extraction.get("previewed") == (cands[1] if len(cands) > 1 else None), f"Word preview follows ↓ to the 2nd word ({extraction.get('previewed')})")
+check(extraction.get("previewMeanings", 0) > 0, "Word preview shows the meanings")
+check(extraction.get("previewOpenedPanels") is False, "previewing opens no panel and sends nothing")
 check(all(o == "extraction" for o in extraction.get("openedOrigins", [])), "extraction: panels marked as extracted")
 check(extraction.get("historyUnchanged") is True, "extraction: nothing saved to History")
 

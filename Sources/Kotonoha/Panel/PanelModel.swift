@@ -36,6 +36,10 @@ final class PanelModel {
   var candidateStatus: [String: CandidateStatus] = [:]
   var sentenceTranslation: SentenceTranslation = .idle
   var selectedCandidates: Set<String> = []
+  /// The word list's Word preview: the hovered or keyboard-highlighted word, looked up on this Mac only.
+  private(set) var wordPreview: WordPreviewContent?
+  /// Bumped by Tab in the search field: the word list takes keyboard focus.
+  private(set) var listFocusRequest = 0
   /// Lookups actually run (for tests: typing must not run one per keystroke).
   private(set) var lookupCount = 0
 
@@ -124,6 +128,7 @@ final class PanelModel {
     sentenceTranslation = .idle
     sentenceText = nil
     selectedCandidates = []
+    wordPreview = nil
 
     let word: String
     do {
@@ -428,6 +433,7 @@ final class PanelModel {
     lookup = .sentence(candidates: candidates, phrase: phrase)
     candidateStatus = Dictionary(uniqueKeysWithValues: candidates.map { ($0.id, .checking) })
     selectedCandidates = Self.defaultSelection(candidates, status: [:], known: app.knownWords)
+    if let first = candidates.first { preview(first) }
     statusTask = Task { await checkCandidates(candidates) }
     sentenceText = sentence
     translate()
@@ -529,6 +535,26 @@ final class PanelModel {
     } else if selectedCandidates.count < Self.maxWordsToOpen {
       selectedCandidates.insert(candidate.id)
     }
+  }
+
+  /// Shows `candidate` in the Word preview. Local only: nothing is sent, and History records nothing.
+  func preview(_ candidate: WordExtractor.Candidate) {
+    guard wordPreview?.candidate != candidate, let store = app.store else { return }
+    wordPreview = WordPreviewContent(candidate: candidate, store: store)
+  }
+
+  /// Moves the Word preview to the next (`1`) or previous (`-1`) word, stopping at either end.
+  func moveHighlight(by offset: Int) {
+    guard case .sentence(let candidates, _) = lookup, !candidates.isEmpty else { return }
+    let current = candidates.firstIndex { $0 == wordPreview?.candidate } ?? 0
+    preview(candidates[min(max(current + offset, 0), candidates.count - 1)])
+  }
+
+  /// Tab in the search field: the word list takes focus, if there is one.
+  func focusWordList() -> Bool {
+    guard case .sentence(let candidates, _) = lookup, !candidates.isEmpty else { return false }
+    listFocusRequest += 1
+    return true
   }
 
   /// The selected words, in sentence order, to open as panels.

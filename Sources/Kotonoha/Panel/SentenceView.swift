@@ -6,9 +6,10 @@ struct SentenceView: View {
   let candidates: [WordExtractor.Candidate]
   let phrase: String?
   let openWords: ([String]) -> Void
+  @FocusState private var listFocused: Bool
 
-  /// Up to 10 words show in full; a longer list scrolls at about 10 rows.
-  private static let visibleCandidates = 10
+  /// Up to 6 words show in full; a longer list scrolls at about 6 rows (the Word preview sits below).
+  private static let visibleCandidates = 6
 
   var body: some View {
     VStack(alignment: .leading, spacing: 10) {
@@ -29,6 +30,19 @@ struct SentenceView: View {
       } else {
         candidateList
           .background(.quaternary.opacity(0.4), in: RoundedRectangle(cornerRadius: 8))
+          .overlay {
+            if listFocused {
+              RoundedRectangle(cornerRadius: 8).strokeBorder(Color.accentColor.opacity(0.6))
+            }
+          }
+          .focusable()
+          .focusEffectDisabled()
+          .focused($listFocused)
+          .onKeyPress(keys: [.upArrow, .downArrow, .space, .return], action: handleKey)
+          .onChange(of: model.listFocusRequest) { listFocused = true }
+        if let content = model.wordPreview {
+          WordPreview(model: model, content: content, open: { openWords([$0]) })
+        }
         openBar
       }
       if let phrase, model.app.settings.aiEnabled {
@@ -51,7 +65,7 @@ struct SentenceView: View {
   @ViewBuilder private var candidateList: some View {
     let rows = VStack(alignment: .leading, spacing: 6) {
       ForEach(candidates) { candidate in
-        CandidateRow(model: model, candidate: candidate)
+        CandidateRow(model: model, candidate: candidate, open: { openWords([$0]) })
       }
     }
     .padding(10)
@@ -63,6 +77,27 @@ struct SentenceView: View {
     } else {
       rows
     }
+  }
+
+  /// In the focused list: ↑/↓ move the Word preview, Space ticks it, Return opens it (⌘Return stays with
+  /// "Open N").
+  private func handleKey(_ press: KeyPress) -> KeyPress.Result {
+    // Arrow keys carry .numericPad/.function; only real modifiers mean another shortcut.
+    guard press.modifiers.isDisjoint(with: [.command, .option, .control, .shift]) else {
+      return .ignored
+    }
+    switch press.key {
+    case .upArrow: model.moveHighlight(by: -1)
+    case .downArrow: model.moveHighlight(by: 1)
+    case .space:
+      guard let candidate = model.wordPreview?.candidate else { return .ignored }
+      model.toggle(candidate)
+    case .return:
+      guard let candidate = model.wordPreview?.candidate else { return .ignored }
+      openWords([candidate.word])
+    default: return .ignored
+    }
+    return .handled
   }
 
   private var openBar: some View {
