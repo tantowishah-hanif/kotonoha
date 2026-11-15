@@ -9,9 +9,9 @@ import Testing
   @Test func translatesAndFormats() {
     #expect(L10n.translate("Add to Anki", japanese: true) == "Anki に追加")
     #expect(L10n.translate("Already in %@", japanese: true, ["ログラス"]) == "ログラス に追加済み")
-    #expect(L10n.translate("Open %d", japanese: true, [3]) == "3 語を開く")
+    #expect(L10n.translate("%d word(s) in History", japanese: true, [3]) == "履歴に 3 語")
     #expect(L10n.translate("Add to Anki", japanese: false) == "Add to Anki")
-    #expect(L10n.translate("Open %d", japanese: false, [3]) == "Open 3")
+    #expect(L10n.translate("%d word(s) in History", japanese: false, [3]) == "3 word(s) in History")
     #expect(L10n.isJapanese(.japanese) && !L10n.isJapanese(.english))
   }
 

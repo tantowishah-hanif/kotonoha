@@ -151,7 +151,6 @@ enum L10n {
     "No words yet": "まだ単語がありません",
     "Not a word: %@": "単語ではありません：%@",
     "Not used": "使わない",
-    "Open %d": "%d 語を開く",
     "Open Anki to choose decks.": "デッキを選ぶには Anki を開いてください。",
     "Open Kotonoha  (⌥Space)": "Kotonoha を開く  (⌥Space)",
     "Open Kotonoha from the dictionary icon in the menu bar instead.":
@@ -210,9 +209,6 @@ enum L10n {
       "長すぎて単語を一覧にできません（300 文字まで）。短い部分をコピーしてください。",
     "Dictionary not installed. Run scripts/install.sh (or scripts/build-dictionary.py).":
       "辞書がインストールされていません。scripts/install.sh（または scripts/build-dictionary.py）を実行してください。",
-    "Up to %d at a time; each opens a panel.": "一度に最大 %d 語。それぞれパネルで開きます。",
-    "Up to %d at a time; each opens a panel and asks AI for an example.":
-      "一度に最大 %d 語。それぞれパネルで開き、AI に例文を依頼します。",
     "AI is writing an example… %@s": "AI が例文を作成中… %@秒",
     "Looked up %d time(s), last %@": "%d 回調べました（最終：%@）",
     "AI writes an example using only words you already know, plus a hint for EN→JP cards. Only the word and its dictionary entry are sent. Off: everything stays on this Mac.":

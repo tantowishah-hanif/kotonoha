@@ -17,7 +17,7 @@ One JMdict entry: its kanji forms, Readings, senses and politeness tags. The sou
 _Avoid_: Definition, result
 
 **Extraction**:
-Finding the dictionary words in a copied sentence, on this Mac. The sentence is never sent to Claude or saved; the user opens up to 5 of its words as panels.
+Finding the dictionary words in a copied sentence, on this Mac. The sentence is never sent to Claude or saved; the user reads its words in the Word preview and opens any of them as a panel.
 _Avoid_: Parsing, mining, tokenizing
 
 **Word preview**:

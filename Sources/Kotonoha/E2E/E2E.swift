@@ -225,7 +225,8 @@ enum E2E {
     snapshot(front(app).window, to: output.appending(path: "word-preview.png"))
     let preview = sentencePanel.wordPreview
     let panelsBeforeOpening = app.panels.count
-    let words = sentencePanel.wordsToOpen
+    // ↗ on the previewed word, then on the first one: each opens its own panel.
+    let words = [preview?.candidate.word, candidates.first?.word].compactMap { $0 }
     for word in words { app.showPanel(text: word, origin: .extraction) }
     for panel in app.panels.dropFirst() { await settle(panel.model) }
     return [
@@ -496,7 +497,6 @@ enum E2E {
     if case .sentence(let candidates, _) = model.lookup {
       result["candidates"] = candidates.map(\.word)
       result["unknownWords"] = candidates.filter { !$0.inDictionary }.map(\.word)
-      result["selected"] = model.wordsToOpen
       result["shownText"] = model.copiedText
       result["translation"] = "\(model.sentenceTranslation)"
     }

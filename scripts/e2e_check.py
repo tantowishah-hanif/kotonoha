@@ -45,7 +45,6 @@ check("300" in case("too-long").get("message", ""), "too-long → says it is ove
 compound = case("katakana-compound")
 check(compound.get("unknownWords") == ["デモテナント"], f"デモテナント listed whole as not in the dictionary ({compound.get('candidates')})")
 check(not {"デモ", "テナント"} & set(compound.get("candidates", [])), "no デモ / テナント fragments")
-check("デモテナント" not in compound.get("selected", []), "a word not in the dictionary is not preselected")
 slack = case("slack-emoji")
 check(slack.get("lookup") == "sentence", f"Slack message with emoji codes → word list ({slack.get('lookup')})")
 check(":" not in slack.get("shownText", ":"), "Slack emoji codes removed from the text")
@@ -116,9 +115,8 @@ if mode in ("on", "ja"):
 
 extraction = results.get("extraction", {})
 check(extraction.get("sentenceSentToAI") is False, "extraction: sentence not sent to Claude")
-new_words = [s.split(":")[0] for s in extraction.get("status", []) if s.endswith(":new")]
-check(extraction.get("opened") == new_words[:5] and new_words, f"extraction: opens the New words, skips known/in-Anki ({extraction.get('status')})")
-check(len(extraction.get("opened", [])) <= 5, "extraction: at most 5 words opened")
+opened = extraction.get("opened", [])
+check(len(opened) == 2 and extraction.get("panels") == 3, f"extraction: each ↗ opens one panel ({opened}, {extraction.get('panels')} panels)")
 cands = extraction.get("candidates", [])
 check(extraction.get("previewFirst") == (cands[0] if cands else None), f"Word preview starts on the first word ({extraction.get('previewFirst')})")
 check(extraction.get("previewed") == (cands[1] if len(cands) > 1 else None), f"Word preview follows ↓ to the 2nd word ({extraction.get('previewed')})")

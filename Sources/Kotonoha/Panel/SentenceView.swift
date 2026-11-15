@@ -1,6 +1,7 @@
 import SwiftUI
 
-/// Extraction: a copied sentence's on-device translation and its dictionary words, to open as panels.
+/// Extraction: a copied sentence's on-device translation and its dictionary words, read in the Word preview
+/// and opened one at a time as panels.
 struct SentenceView: View {
   let model: PanelModel
   let candidates: [WordExtractor.Candidate]
@@ -38,12 +39,11 @@ struct SentenceView: View {
           .focusable()
           .focusEffectDisabled()
           .focused($listFocused)
-          .onKeyPress(keys: [.upArrow, .downArrow, .space, .return], action: handleKey)
+          .onKeyPress(keys: [.upArrow, .downArrow, .return], action: handleKey)
           .onChange(of: model.listFocusRequest) { listFocused = true }
         if let content = model.wordPreview {
           WordPreview(model: model, content: content, open: { openWords([$0]) })
         }
-        openBar
       }
       if let phrase, model.app.settings.aiEnabled {
         if model.canAskAI {
@@ -79,8 +79,7 @@ struct SentenceView: View {
     }
   }
 
-  /// In the focused list: ↑/↓ move the Word preview, Space ticks it, Return opens it (⌘Return stays with
-  /// "Open N").
+  /// In the focused list: ↑/↓ move the Word preview, Return opens the previewed word in a panel.
   private func handleKey(_ press: KeyPress) -> KeyPress.Result {
     // Arrow keys carry .numericPad/.function; only real modifiers mean another shortcut.
     guard press.modifiers.isDisjoint(with: [.command, .option, .control, .shift]) else {
@@ -89,39 +88,11 @@ struct SentenceView: View {
     switch press.key {
     case .upArrow: model.moveHighlight(by: -1)
     case .downArrow: model.moveHighlight(by: 1)
-    case .space:
-      guard let candidate = model.wordPreview?.candidate else { return .ignored }
-      model.toggle(candidate)
     case .return:
       guard let candidate = model.wordPreview?.candidate else { return .ignored }
       openWords([candidate.word])
     default: return .ignored
     }
     return .handled
-  }
-
-  private var openBar: some View {
-    HStack {
-      Text(
-        model.app.settings.aiEnabled
-          ? tr(
-            "Up to %d at a time; each opens a panel and asks AI for an example.",
-            PanelModel.maxWordsToOpen)
-          : tr("Up to %d at a time; each opens a panel.", PanelModel.maxWordsToOpen)
-      )
-      .font(.caption).foregroundStyle(.secondary)
-      Spacer()
-      Button {
-        openWords(model.wordsToOpen)
-      } label: {
-        HStack(spacing: 6) {
-          Text(tr("Open %d", model.wordsToOpen.count))
-          KeyHint("⌘↩", onAccent: true)
-        }
-      }
-      .buttonStyle(.borderedProminent)
-      .keyboardShortcut(.return, modifiers: .command)
-      .disabled(model.wordsToOpen.isEmpty)
-    }
   }
 }
