@@ -206,14 +206,18 @@ private let aiExplanation = Explanation(
     let sources = URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
       .deletingLastPathComponent().appending(path: "Sources/Kotonoha")
     let regex = try NSRegularExpression(pattern: #"tr\(\s*"((?:[^"\\]|\\.)*)""#)
+    let files = try #require(
+      FileManager.default.enumerator(at: sources, includingPropertiesForKeys: nil)
+    )
+    .compactMap { $0 as? URL }.filter { $0.pathExtension == "swift" }
+    #expect(files.count > 10, "no sources found under \(sources.path)")
     var missing: [String] = []
-    for file in try FileManager.default.contentsOfDirectory(
-      at: sources, includingPropertiesForKeys: nil)
-    {
+    for file in files {
       let text = try String(contentsOf: file, encoding: .utf8)
       for match in regex.matches(in: text, range: NSRange(text.startIndex..., in: text)) {
-        let key = String(text[Range(match.range(at: 1), in: text)!]).replacingOccurrences(
-          of: "\\\"", with: "\"")
+        let key = String(text[try #require(Range(match.range(at: 1), in: text))])
+          .replacingOccurrences(
+            of: "\\\"", with: "\"")
         if L10n.ja[key] == nil { missing.append(key) }
       }
     }
