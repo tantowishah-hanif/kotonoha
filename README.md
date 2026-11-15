@@ -116,7 +116,7 @@ Press **⌘,** to open Settings, go to the **AI** section and turn on **Use AI f
 2. Press **⌥Space**. The panel shows the dictionary result and an example right away. You can also type or paste in the panel's search field: it looks up as you type, grows to 3 lines for long sentences (then scrolls), and Shift-Return adds a line break. With AI on, an i+1 example replaces it within a couple of seconds; the tag says which one you're seeing.
 3. If the word has several entries (`生物`: せいぶつ / なまもの), pick the one you mean.
 4. Choose **JP→EN** (default) and/or **EN→JP**, then click **Add to Anki** (⌘Return). Esc closes the panel.
-5. A sentence or phrase shows its English translation (made on this Mac) and the dictionary words in it; tick up to 5 and press ⌘Return to open them.
+5. A sentence or phrase shows its English translation (made on this Mac) and the dictionary words in it. Hover a word to read its meanings and example in the Word preview below the list, without opening anything (or press Tab, then ↑/↓). To open words in panels, click a word's ↗ (or press Return), or tick up to 5 and press ⌘Return.
 6. Kotonoha opens at login (turned on at first launch; switch it off in Settings → General → Open at login). At login it stays in the menu bar without opening a panel.
 7. Each new word opens a new panel on top of the last one, so earlier explanations stay readable (up to 5; the same word brings its panel back). "Close All Panels" is in the menu bar menu (dictionary icon).
 

@@ -9,6 +9,8 @@ struct SearchTextView: NSViewRepresentable {
   /// Whether the input method is composing (marked text not yet committed, so not in `text`).
   @Binding var isComposing: Bool
   var onSubmit: () -> Void
+  /// Tab: returns whether it moved focus elsewhere (the word list); otherwise Tab behaves as usual.
+  var onTab: () -> Bool = { false }
 
   func makeCoordinator() -> Coordinator { Coordinator(self) }
 
@@ -69,6 +71,7 @@ struct SearchTextView: NSViewRepresentable {
     }
 
     func textView(_ textView: NSTextView, doCommandBy selector: Selector) -> Bool {
+      if selector == #selector(NSResponder.insertTab(_:)) { return parent.onTab() }
       guard selector == #selector(NSResponder.insertNewline(_:)) else { return false }
       if NSApp.currentEvent?.modifierFlags.contains(.shift) == true {
         textView.insertNewlineIgnoringFieldEditor(nil)

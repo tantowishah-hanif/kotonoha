@@ -218,6 +218,13 @@ enum E2E {
       return ["lookup": "\(sentencePanel.lookup)"]
     }
     let historyBefore = app.state.history.entries.count
+    // Word preview: the 2nd word, as ↓ in the focused list would show it.
+    let firstPreviewed = sentencePanel.wordPreview?.candidate.word
+    sentencePanel.moveHighlight(by: 1)
+    try? await Task.sleep(for: .milliseconds(200))
+    snapshot(front(app).window, to: output.appending(path: "word-preview.png"))
+    let preview = sentencePanel.wordPreview
+    let panelsBeforeOpening = app.panels.count
     let words = sentencePanel.wordsToOpen
     for word in words { app.showPanel(text: word, origin: .extraction) }
     for panel in app.panels.dropFirst() { await settle(panel.model) }
@@ -230,6 +237,10 @@ enum E2E {
       "openedOrigins": app.panels.dropFirst().map { "\($0.model.origin)" },
       "historyUnchanged": app.state.history.entries.count == historyBefore,
       "sentenceSentToAI": sentencePanel.ai != .idle,
+      "previewFirst": firstPreviewed ?? NSNull(),
+      "previewed": preview?.candidate.word ?? NSNull(),
+      "previewMeanings": preview?.meanings.count ?? 0,
+      "previewOpenedPanels": panelsBeforeOpening != 1,
       "extractMs": sentencePanel.metrics.lookup.map(ms) ?? NSNull(),
     ]
   }

@@ -11,7 +11,8 @@ struct PanelSearchField: View {
       // TextKit 1 view: SwiftUI's text fields (TextKit 2) balance wrapped lines and leave the right side empty.
       // Grows with the text up to 3 lines, then scrolls. Return looks up; Shift-Return adds a line break.
       SearchTextView(
-        text: $model.copiedText, isComposing: $model.isComposing, onSubmit: { model.lookUp() }
+        text: $model.copiedText, isComposing: $model.isComposing, onSubmit: { model.lookUp() },
+        onTab: { model.focusWordList() }
       )
       .frame(height: SearchFieldMetrics.height(for: model.copiedText))
       .overlay(alignment: .topLeading) {
