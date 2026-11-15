@@ -50,37 +50,10 @@ A regular window opened from the menu bar item **"Open Library…"**. The ⌥Spa
 - **Delete:** one note at a time, after "Delete 稟議 and its 2 cards? Review history is lost." No undo.
 
 ## Architecture / files
-```
-Kotonoha/
-  Package.swift                 # executable target, macOS 14+
-  Sources/Kotonoha/
-    AppDelegate.swift           # @main, NSStatusItem, ⌥Space, floating panel, LSUIElement app
-    HotKey.swift                # Carbon RegisterEventHotKey wrapper (⌥Space)
-    PanelView.swift             # SwiftUI panel: lookup, entry picker, editable fields, AI progress, Add, setup problems
-    PanelModel.swift            # @Observable state: lookup → enrich → edit → add; setup checks
-    WordsOnlyRule.swift         # input guard (sensitive-data boundary)
-    DictionaryStore.swift       # read-only SQLite (JMdict + JMnedict)
-    DictionaryEntry.swift       # entry model, reading per kanji form, Meaning, Formality level from misc tags
-    WordLookup.swift            # exact → de-inflection → hiragana-suffix prefix match; Deinflector
-    ClaudeCodeClient.swift      # `claude -p` runner: enrich (Haiku) and full explain (Opus); locate + login check
-    ExplanationPrompt.swift     # prompts, full-explain schema, parsing/validation, Enrichment
-    Explanation.swift           # Explanation, FormalityLevel, bold-example split
-    AnkiClient.swift            # URLSession → AnkiConnect http://127.0.0.1:8765
-    AnkiNote.swift              # Explanation → escaped Anki field values
-    NoteType.swift              # model name, fields, 2 templates, CSS
-    LibraryView.swift / LibraryModel.swift   # Library window: list + toolbar search + detail editor
-    SettingsView.swift / Settings.swift      # AI toggle, Checked decks, Known-word decks, word fields; Known-words cache
-    E2E.swift                   # end-to-end mode (-E2EOutput): scripted lookups/add/library through real windows
-  Resources/Info.plist          # LSUIElement=true, NSAllowsLocalNetworking=true
-  scripts/install.sh            # build → ~/Applications, download dictionary on first run, open app
-  scripts/build-dictionary.py   # jmdict-simplified JSON → ~/Library/Application Support/Kotonoha/dictionary.sqlite
-  scripts/bundle.sh             # swift build -c release → build/Kotonoha.app, ad-hoc codesign (-s -)
-  scripts/test.sh               # swift test with Command Line Tools' Testing framework paths
-  scripts/e2e.sh, e2e_check.py  # runs the app's E2E mode (AI off / on / Anki down), checks results and timings
-  README.md                     # teammate install and usage, data licenses
-  CLAUDE.md                     # toolchain constraints and commands for Claude Code
-  Tests/KotonohaTests/         # guard, lookup/de-inflection (fixture DB), parsing, Anki encoding, card sync; Live suite
-```
+The current folder map, conventions and commands are in [AGENTS.md](../AGENTS.md#project-structure). In short:
+`Sources/Kotonoha/` is grouped by feature (App, Panel, Dictionary, Explanation, Anki, Library, History, Settings,
+Translation, Localization, Components, Support, E2E), one type per file, and `Tests/KotonohaTests/` mirrors it.
+`Resources/Info.plist` sets LSUIElement and NSAllowsLocalNetworking; `scripts/` holds install, bundle, test and e2e.
 - No API key and no secrets anywhere: Claude access is the user's own Claude Code login.
 - No App Sandbox (not distributed through the App Store), so outgoing network calls and running `claude` need no entitlements.
 - The dictionary (93 MB, built in ~20 s from ~25 MB of downloads) lives outside the repo; JMdict/JMnedict are CC BY-SA 4.0 (EDRDG) and credited in the README.

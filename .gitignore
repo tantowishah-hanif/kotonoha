@@ -10,8 +10,13 @@ credentials*.json
 token_*.json
 *.pem
 
-# Claude Code: personal settings and skills stay local
-.claude/
+# Claude Code: personal settings and skills stay local, except the shared Swift skills (see AGENTS.md)
+.claude/*
+!.claude/skills/
+.claude/skills/*
+!.claude/skills/swiftui-pro/
+!.claude/skills/swift-concurrency-pro/
+!.claude/skills/swift-testing-pro/
 
 # Editor-specific
 .vscode/
