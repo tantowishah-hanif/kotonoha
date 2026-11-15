@@ -64,6 +64,7 @@ enum E2E {
           summary(front(app).model, name: item.name, text: item.text, snapshot: file))
       }
       results["cases"] = caseResults
+      results["composing"] = await composingFlow(app, output: output)
       if app.settings.aiEnabled {
         results["askAI"] = await askAIFlow(app, output: output)
         results["entrySwitch"] = await entrySwitchFlow(app, output: output)
@@ -98,6 +99,37 @@ enum E2E {
       try? data?.write(to: output.appending(path: "results.json"))
       NSApp.terminate(nil)
     }
+  }
+
+  /// Typing with the Japanese input method: the placeholder hides while the text is still marked.
+  private static func composingFlow(_ app: AppDelegate, output: URL) async -> [String: Any] {
+    app.showPanel(text: "")
+    await settle(front(app).model)
+    let (window, model) = front(app)
+    guard let textView = composingTextView(in: window.contentView) else {
+      return ["error": "search box not found"]
+    }
+    var result: [String: Any] = ["placeholderBefore": model.showsPlaceholder]
+    textView.setMarkedText(
+      "ひどうき", selectedRange: NSRange(location: 4, length: 0),
+      replacementRange: NSRange(location: NSNotFound, length: 0))
+    try? await Task.sleep(for: .milliseconds(300))
+    result["placeholderWhileComposing"] = model.showsPlaceholder
+    result["textWhileComposing"] = model.copiedText
+    snapshot(window, to: output.appending(path: "panel-composing.png"))
+    textView.setMarkedText(
+      "", selectedRange: NSRange(location: 0, length: 0),
+      replacementRange: NSRange(location: NSNotFound, length: 0))
+    try? await Task.sleep(for: .milliseconds(300))
+    result["placeholderAfterCancel"] = model.showsPlaceholder
+    app.closeAllPanels()
+    return result
+  }
+
+  private static func composingTextView(in view: NSView?) -> ComposingTextView? {
+    guard let view else { return nil }
+    if let textView = view as? ComposingTextView { return textView }
+    return view.subviews.lazy.compactMap { composingTextView(in: $0) }.first
   }
 
   /// Words missing from JMdict, explained only after the explicit "Ask AI" click.

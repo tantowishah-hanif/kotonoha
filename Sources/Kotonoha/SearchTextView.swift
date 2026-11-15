@@ -6,13 +6,18 @@ import SwiftUI
 /// right for long Japanese sentences; TextKit 1 fills each line. Return submits; Shift-Return adds a line break.
 struct SearchTextView: NSViewRepresentable {
   @Binding var text: String
+  /// Whether the input method is composing (marked text not yet committed, so not in `text`).
+  @Binding var isComposing: Bool
   var onSubmit: () -> Void
 
   func makeCoordinator() -> Coordinator { Coordinator(self) }
 
   func makeNSView(context: Context) -> NSScrollView {
-    let textView = NSTextView(usingTextLayoutManager: false)
+    let textView = ComposingTextView(usingTextLayoutManager: false)
     textView.delegate = context.coordinator
+    textView.onComposingChange = { [weak coordinator = context.coordinator] composing in
+      coordinator?.parent.isComposing = composing
+    }
     textView.font = NSFont.preferredFont(forTextStyle: .title3)
     textView.isRichText = false
     textView.allowsUndo = true
@@ -72,5 +77,20 @@ struct SearchTextView: NSViewRepresentable {
       }
       return true
     }
+  }
+}
+
+/// Reports marked-text changes: the delegate's textDidChange doesn't fire while the input method composes.
+final class ComposingTextView: NSTextView {
+  var onComposingChange: (Bool) -> Void = { _ in }
+
+  override func setMarkedText(_ string: Any, selectedRange: NSRange, replacementRange: NSRange) {
+    super.setMarkedText(string, selectedRange: selectedRange, replacementRange: replacementRange)
+    onComposingChange(hasMarkedText())
+  }
+
+  override func unmarkText() {
+    super.unmarkText()
+    onComposingChange(hasMarkedText())
   }
 }

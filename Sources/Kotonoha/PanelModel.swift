@@ -95,6 +95,9 @@ final class PanelModel {
   nonisolated static let maxWordsToOpen = 5
 
   var copiedText = ""
+  /// The input method is composing in the search box; its marked text isn't in `copiedText` yet.
+  var isComposing = false
+  var showsPlaceholder: Bool { copiedText.isEmpty && !isComposing }
   var lookup: Lookup = .idle
   var selectedEntryID: Int?
   var draft: Explanation?
