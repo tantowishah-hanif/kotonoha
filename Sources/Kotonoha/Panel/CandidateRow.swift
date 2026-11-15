@@ -28,6 +28,7 @@ struct CandidateRow: View {
     case .new: SourceTag(tr("New"))
     case .known: SourceTag(tr("Known"))
     case .inAnki(let deck): SourceTag(tr("In %@", DeckName.split(deck).name))
+    case .notInDictionary: SourceTag(tr("Not in dictionary"))
     }
   }
 }

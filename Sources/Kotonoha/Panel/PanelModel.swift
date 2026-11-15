@@ -82,7 +82,7 @@ final class PanelModel {
   // MARK: Look up
 
   func open(with clipboard: String) {
-    copiedText = clipboard.trimmingCharacters(in: .whitespacesAndNewlines)
+    copiedText = clipboard.removingEmojiShortcodes
     lookUp()
   }
 
@@ -131,6 +131,9 @@ final class PanelModel {
     } catch {
       if error == .notAWord, let sentence = WordsOnlyRule.extractableSentence(copiedText) {
         extract(sentence)
+      } else if error == .notAWord, copiedText.count > WordExtractor.maxSentenceLength {
+        lookup = .blocked(
+          tr("Too long to list its words (over 300 characters). Copy a shorter part."))
       } else {
         // While typing, romaji in the input method or a half-typed word isn't worth a warning.
         let quiet = trigger == .typing
@@ -420,7 +423,8 @@ final class PanelModel {
       return false
     }
     let candidates = WordExtractor(store: store).extract(sentence)
-    if phrase != nil, candidates.isEmpty { return false }
+    // Only unknown katakana (デモテナント itself): show "not found" and Ask AI, not a list of itself.
+    if phrase != nil, !candidates.contains(where: \.inDictionary) { return false }
     lookup = .sentence(candidates: candidates, phrase: phrase)
     candidateStatus = Dictionary(uniqueKeysWithValues: candidates.map { ($0.id, .checking) })
     selectedCandidates = Self.defaultSelection(candidates, status: [:], known: app.knownWords)
@@ -495,6 +499,7 @@ final class PanelModel {
           {
             return (candidate.id, .inAnki(deck: deck))
           }
+          if !candidate.inDictionary { return (candidate.id, .notInDictionary) }
           return (candidate.id, known.contains(candidate.word) ? .known : .new)
         }
       }
@@ -509,7 +514,8 @@ final class PanelModel {
     _ candidates: [WordExtractor.Candidate], status: [String: CandidateStatus], known: Set<String>
   ) -> Set<String> {
     let fresh = candidates.filter { candidate in
-      switch status[candidate.id] {
+      guard candidate.inDictionary else { return false }
+      return switch status[candidate.id] {
       case .inAnki, .known: false
       default: !known.contains(candidate.word)
       }

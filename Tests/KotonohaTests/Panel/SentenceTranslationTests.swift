@@ -27,7 +27,7 @@ import Testing
       Issue.record("expected the word list, got \(m.lookup)")
       return
     }
-    #expect(candidates.map(\.word) == ["成長", "能力"])
+    #expect(candidates.map(\.word) == ["ログラス", "成長", "能力"])
     #expect(m.metrics.translation != nil)
   }
 

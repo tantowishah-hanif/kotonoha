@@ -141,6 +141,7 @@ enum L10n {
     "Library…": "ライブラリ…",
     "Meaning": "意味",
     "New": "新出",
+    "Not in dictionary": "辞書にない",
     "No dictionary words found in this sentence.": "この文に辞書の語は見つかりませんでした。",
     "No example in the dictionary for this word.": "この語の例文は辞書にありません。",
     "No history yet": "履歴はまだありません",
@@ -202,6 +203,8 @@ enum L10n {
     "Japanese words only.": "日本語の単語のみ対応しています。",
     "Unexpected reply from AnkiConnect.": "AnkiConnect から想定外の応答がありました。",
     "Words only — edit down to the word.": "単語のみ — 単語だけに編集してください。",
+    "Too long to list its words (over 300 characters). Copy a shorter part.":
+      "長すぎて単語を一覧にできません（300 文字まで）。短い部分をコピーしてください。",
     "Dictionary not installed. Run scripts/install.sh (or scripts/build-dictionary.py).":
       "辞書がインストールされていません。scripts/install.sh（または scripts/build-dictionary.py）を実行してください。",
     "Up to %d at a time; each opens a panel.": "一度に最大 %d 語。それぞれパネルで開きます。",

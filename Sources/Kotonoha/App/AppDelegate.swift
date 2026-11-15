@@ -128,7 +128,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
   /// A new copied word opens a new panel on top of the previous one, so earlier explanations stay readable.
   /// The same word focuses its existing panel; an empty front panel is reused.
   func showPanel(text: String, origin: PanelModel.Origin = .normal) {
-    let word = text.trimmingCharacters(in: .whitespacesAndNewlines)
+    let word = text.removingEmojiShortcodes  // as open(with:) stores it, so the same copy finds its panel
     if !word.isEmpty, let existing = panels.first(where: { $0.model.copiedText == word }) {
       bringToFront(existing.window)
       return

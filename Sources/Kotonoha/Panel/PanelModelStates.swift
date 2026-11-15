@@ -61,6 +61,8 @@ extension PanelModel {
     case new
     case known
     case inAnki(deck: String)
+    /// A katakana word JMdict doesn't have; opening it offers Ask AI (on a click only).
+    case notInDictionary
   }
 
   /// The on-device translation of an extracted sentence (ADR 0006).

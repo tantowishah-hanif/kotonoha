@@ -2,7 +2,7 @@ import Foundation
 import NaturalLanguage
 
 /// Splits a Japanese sentence into dictionary words, entirely on this Mac. The sentence itself is never sent
-/// to Claude and never saved (see "Extracting words" in docs/mvp-plan.md).
+/// to Claude and never saved (ADR 0004).
 struct WordExtractor: Sendable {
   struct Candidate: Equatable, Sendable, Identifiable {
     /// As written in the sentence (may be inflected).
@@ -11,6 +11,8 @@ struct WordExtractor: Sendable {
     let word: String
     let reading: String
     let meaning: String
+    /// False for a katakana word JMdict doesn't have (デモテナント, ログラス): listed, never preselected.
+    var inDictionary = true
     var id: String { "\(word)|\(reading)" }
   }
 
@@ -57,10 +59,32 @@ struct WordExtractor: Sendable {
         if seen.insert(candidate.id).inserted { candidates.append(candidate) }
         break
       }
-      if !matched { index += 1 }
+      if !matched {
+        if let run = Self.unknownKatakanaRun(startingAt: tokens[index].lowerBound, in: sentence) {
+          let candidate = Candidate(
+            surface: run, word: run, reading: run, meaning: "", inDictionary: false)
+          if seen.insert(candidate.id).inserted { candidates.append(candidate) }
+          let end = sentence.index(tokens[index].lowerBound, offsetBy: run.count)
+          index += 1  // always advance, even if a token runs past the katakana
+          while index < tokens.count, tokens[index].upperBound <= end { index += 1 }
+        } else {
+          index += 1
+        }
+      }
     }
     return candidates
   }
+
+  /// A whole katakana run of 2+ characters starting at `start` (no dictionary word covers it, or it would
+  /// have matched).
+  private static func unknownKatakanaRun(startingAt start: String.Index, in text: String) -> String?
+  {
+    if start > text.startIndex, isKatakana(text[text.index(before: start)]) { return nil }
+    let run = text[start...].prefix(while: isKatakana)
+    return run.count >= 2 ? String(run) : nil
+  }
+
+  private static func isKatakana(_ c: Character) -> Bool { ("ァ"..."ヺ").contains(c) || c == "ー" }
 
   private static func isWorthACard(form: String, entry: DictionaryEntry) -> Bool {
     if stopWords.contains(form) { return false }
@@ -74,14 +98,11 @@ struct WordExtractor: Sendable {
   }
 
   private static func splitsKatakanaRun(_ range: Range<String.Index>, in text: String) -> Bool {
-    func isKatakana(_ c: Character?) -> Bool {
-      c.map { ("ァ"..."ヺ").contains($0) || $0 == "ー" } ?? false
-    }
     let before =
       range.lowerBound > text.startIndex ? text[text.index(before: range.lowerBound)] : nil
     let after = range.upperBound < text.endIndex ? text[range.upperBound] : nil
-    return (isKatakana(before) && isKatakana(text[range.lowerBound]))
-      || (isKatakana(after) && isKatakana(text[text.index(before: range.upperBound)]))
+    return (before.map(isKatakana) == true && isKatakana(text[range.lowerBound]))
+      || (after.map(isKatakana) == true && isKatakana(text[text.index(before: range.upperBound)]))
   }
 
   private static func tokens(in sentence: String) -> [Range<String.Index>] {

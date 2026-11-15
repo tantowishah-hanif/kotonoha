@@ -12,6 +12,10 @@ import Testing
       (2, true, entry(["能力"], [("のうりょく", ["*"])], pos: ["n"], glosses: ["ability"])),
       (3, true, entry([], [("ログ", ["*"])], pos: ["n"], glosses: ["log"])),
       (4, true, entry(["学習"], [("がくしゅう", ["*"])], pos: ["n", "vs"], glosses: ["study"])),
+      (5, true, entry([], [("ラス", ["*"])], pos: ["n"], glosses: ["lath"])),
+      (6, true, entry([], [("デモ", ["*"])], pos: ["n"], glosses: ["demonstration"])),
+      (7, true, entry([], [("テナント", ["*"])], pos: ["n"], glosses: ["tenant"])),
+      (8, true, entry(["削除"], [("さくじょ", ["*"])], pos: ["n", "vs"], glosses: ["deletion"])),
     ])
     let settings = testSettings()
     settings.aiEnabled = ai
@@ -34,9 +38,33 @@ import Testing
   @Test func katakanaNameIsNotChoppedIntoFragments() throws {
     let m = try model()
     m.open(with: "ログラスで成長させたい能力")
-    #expect(try #require(phraseWords(m)).words == ["成長", "能力"])  // no ログ from ログラス
+    // No ログ or ラス from ログラス: it is listed whole, as not in the dictionary.
+    #expect(try #require(phraseWords(m)).words == ["ログラス", "成長", "能力"])
     m.open(with: "ログラス")
     #expect(m.lookup == .notFound(word: "ログラス"))
+  }
+
+  @Test(arguments: [
+    ("削除デモテナント", ["削除", "デモテナント"], [true, false]),
+    ("デモテナントの削除", ["デモテナント", "削除"], [false, true]),
+    ("テナントの削除", ["テナント", "削除"], [true, true]),
+  ])
+  func katakanaCompoundNotInTheDictionaryIsListedWhole(
+    text: String, words: [String], inDictionary: [Bool]
+  ) throws {
+    let m = try model()
+    m.open(with: text)
+    let candidates = try #require(
+      { if case .sentence(let c, _) = m.lookup { c } else { nil } }(), "got \(m.lookup)")
+    #expect(candidates.map(\.word) == words)
+    #expect(candidates.map(\.inDictionary) == inDictionary)
+  }
+
+  @Test func unknownKatakanaAloneIsNotFoundNotAListOfItself() throws {
+    let m = try model(ai: true)
+    m.open(with: "デモテナント")
+    #expect(m.lookup == .notFound(word: "デモテナント"))
+    #expect(m.canAskAI)
   }
 
   @Test func savedAskAIResultWinsOverBreakingUp() throws {
