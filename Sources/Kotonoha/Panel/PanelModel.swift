@@ -32,7 +32,7 @@ final class PanelModel {
   var metrics = Metrics()
   var candidateStatus: [String: CandidateStatus] = [:]
   var sentenceTranslation: SentenceTranslation = .idle
-  /// The word list's Word preview: the hovered or keyboard-highlighted word, looked up on this Mac only.
+  /// The word list's Word preview: the clicked or keyboard-highlighted word, looked up on this Mac only.
   private(set) var wordPreview: WordPreviewContent?
   /// Bumped by Tab in the search field: the word list takes keyboard focus.
   private(set) var listFocusRequest = 0

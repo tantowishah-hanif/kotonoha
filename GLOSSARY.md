@@ -21,7 +21,7 @@ Finding the dictionary words in a copied sentence, on this Mac. The sentence is 
 _Avoid_: Parsing, mining, tokenizing
 
 **Word preview**:
-The area under an extracted sentence's word list that shows the hovered or keyboard-highlighted word's Dictionary entry (Reading, meanings, Formality level, Tatoeba example), so it can be read without opening a panel. Local only: nothing is sent or saved.
+The area under an extracted sentence's word list that shows the clicked or keyboard-highlighted word's Dictionary entry (Reading, meanings, Formality level, Tatoeba example), so it can be read without opening a panel. Local only: nothing is sent or saved.
 _Avoid_: Tooltip, popover, hover card
 
 **Sentence translation**:

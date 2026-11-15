@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The word list's Word preview: the hovered or highlighted word's dictionary entry, so it can be read
+/// The word list's Word preview: the clicked or highlighted word's dictionary entry, so it can be read
 /// without opening a panel. Fixed height (the self-sizing panel would jump as the mouse moves); long entries
 /// scroll inside it.
 struct WordPreview: View {
