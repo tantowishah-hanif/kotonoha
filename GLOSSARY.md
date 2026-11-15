@@ -1,0 +1,95 @@
+# Kotonoha
+
+A personal tool that turns a single copied Japanese word into a business-Japanese explanation and an Anki note.
+
+## Input
+
+**Copied text**:
+Whatever the user copied and brought into the panel, before it becomes a Word.
+_Avoid_: Input word, query
+
+**Word**:
+The JMdict headword a note is about, found from the Copied text (`検討させていただきます` → `検討`). Identified together with its Reading.
+_Avoid_: Kotoba, term, vocab
+
+**Dictionary entry**:
+One JMdict entry: its kanji forms, Readings, senses and politeness tags. The source of the Word, Reading, Meaning and Formality level.
+_Avoid_: Definition, result
+
+**Extraction**:
+Finding the dictionary words in a copied sentence, on this Mac. The sentence is never sent to Claude or saved; the user opens up to 5 of its words as panels.
+_Avoid_: Parsing, mining, tokenizing
+
+**Sentence translation**:
+The English translation of an extracted sentence, made on this Mac by Apple's Translation framework (never AI, never a web service, never saved). Shown above the word list.
+_Avoid_: AI translation, machine translation (as a feature name)
+
+**Words-only rule**:
+The rule that only single Japanese words are looked up and sent to Claude (only the Word and its Dictionary entry); a sentence, or a phrase of words joined by hiragana, goes to Extraction instead and is never sent whole.
+_Avoid_: Filter, sanitizer
+
+## Explanation
+
+**Explanation**:
+The fields shown for a Word before it is added to Anki: facts from the Dictionary entry, an Example, and Claude's Enrichment when AI is on.
+_Avoid_: Result, definition, response
+
+**Known word**:
+A word the user already studies in Anki: the word field of a started card in a known-word deck, or any card in a deck marked "treat all as known".
+_Avoid_: Learned word, vocabulary list
+
+**i+1 example**:
+An Example that Claude writes using only Known words plus the target Word, so the target is the one new thing in the sentence.
+_Avoid_: Personalized example, comprehensible input
+
+**Checked deck**:
+An Anki deck searched for duplicates before adding. Every card in it counts, reviewed or not.
+_Avoid_: Duplicate deck, excluded deck
+
+**Enrichment**:
+The part of an Explanation that Claude writes for a Dictionary entry when AI is on: the i+1 example, and the Hint when EN→JP is ticked.
+_Avoid_: AI result, generation
+
+**Reading**:
+The kana pronunciation of the Word. Two Words with the same spelling and different Readings are different notes.
+_Avoid_: Yomikata, furigana, kana
+
+**Meaning**:
+What the Word means: the English gloss from the Dictionary entry's top senses, or, in the Japanese Explanation language, a Japanese definition written by Claude.
+_Avoid_: Translation, definition
+
+**Explanation language**:
+The language of the Meaning, Hint and other explained parts: English, or Japanese (needs AI). Separate from the app's interface language.
+_Avoid_: Locale, UI language
+
+**Hint**:
+A few words shown next to the Meaning on an EN→JP card so it points to exactly one Word ("formal, from a superior").
+_Avoid_: Clue, note
+
+**Formality level**:
+Where the Word sits on the politeness scale: Casual, Neutral, Polite, Humble (謙譲語) or Respectful (尊敬語).
+_Avoid_: Register, keigo level
+
+**Example**:
+One Japanese sentence using the Word (shown in bold, in whatever form the sentence uses), paired with its English translation. From Tatoeba, or an i+1 example when AI is on.
+_Avoid_: Sample sentence
+
+## Records
+
+**History**:
+Every Word the user has looked up, with its finished Explanation, kept on the Mac so a repeat lookup needs no Claude call. Not the same as the Library.
+_Avoid_: Cache, recent words, log
+
+## Anki
+
+**Library**:
+The collection of all Words the user has in Anki under Kotonoha's note type, and the window where they are searched, viewed, edited and deleted.
+_Avoid_: Dashboard, word list, history
+
+**Kotonoha deck**:
+The Anki deck new cards go to (default `Japanese::Kotonoha`, set in Settings). Changing it moves Kotonoha's own cards there; other decks are never changed.
+_Avoid_: Target deck, output deck
+
+**Card direction**:
+Which side a card tests: **JP→EN** shows the Word and asks for the Meaning; **EN→JP** shows the Meaning and asks for the Word. A note has one or both.
+_Avoid_: Card type, reverse card

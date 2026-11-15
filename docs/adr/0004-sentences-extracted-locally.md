@@ -1,0 +1,13 @@
+# Sentences are split into words on the Mac, never sent
+
+A copied sentence used to be blocked by the Words-only rule. Now it opens a list of the dictionary words in it, found on this Mac (macOS word segmentation plus JMdict lookups and the de-inflector). The sentence itself is never sent to Claude and never saved, and neither History nor the Known-words cache records words opened from it. The user picks up to 5 words (the panel cap). Each opens its own panel and, with AI on, its own Claude call, which sends only that word and its dictionary entry, exactly as for a copied word.
+
+This keeps the original privacy boundary (work sentences stay on the machine) while giving back the "text → words" step of the user's old pipeline, which used to need an AI.
+
+## Consequences
+
+- Extraction quality depends on macOS tokenization and a stop list (particles, auxiliaries, する/こと…, lone kanji). Measured on work sentences: 3–16 ms, clean word lists. Some grammar words may still slip through and can be unticked.
+- Words already in a Checked deck or among the Known words are unticked by default.
+- Text over 300 characters isn't extracted (blocked as too long).
+- A short phrase that isn't one dictionary word follows the same rule (2026-11-15): if its words are joined by hiragana it is a sentence and is never sent to AI whole, even with "Ask AI"; only a single word (or a kanji/katakana compound) can be asked about.
+- The sentence is also translated on the Mac, never by AI (2026-11-15, [ADR 0006](0006-sentences-translated-on-device.md)).
