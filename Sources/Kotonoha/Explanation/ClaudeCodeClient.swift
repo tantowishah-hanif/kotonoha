@@ -51,13 +51,12 @@ struct ClaudeCodeClient: Sendable {
   /// Sends only the dictionary entry. Cancelling the consuming task stops the `claude` process.
   func enrich(
     word: String, reading: String, entry: DictionaryEntry, knownWords: Set<String>,
-    language: ExplanationLanguage = .english, needsMeaning: Bool = false
+    needsMeaning: Bool = false
   ) -> AsyncThrowingStream<Enrichment, Error> {
     let arguments =
       Self.arguments(
         prompt: ExplanationPrompt.enrichmentInput(
-          word: word, reading: reading, entry: entry, language: language,
-          needsMeaning: needsMeaning),
+          word: word, reading: reading, entry: entry, needsMeaning: needsMeaning),
         system: ExplanationPrompt.iPlusOneSystem(knownWords: knownWords),
         model: ExplanationPrompt.enrichModel,
         effort: ExplanationPrompt.enrichEffort, format: "stream-json")

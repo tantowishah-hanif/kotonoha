@@ -5,7 +5,8 @@ import Testing
 @testable import Kotonoha
 
 /// Japanese explanation mode: Japanese definitions from the local dictionary (Japanese Wiktionary), no
-/// translations, and AI only for the i+1 example (plus a definition for words the dictionary lacks).
+/// example translation in the panel (the card keeps it, hidden), an English Hint for the EN→JP card, and AI
+/// only for the i+1 example (plus a definition for words the dictionary lacks).
 @MainActor
 @Suite struct JapaneseModeTests {
   private static let ringiDefinition = "文書を回覧して関与者の承認を得、決定する方法。"
@@ -65,28 +66,42 @@ import Testing
     #expect(m.showsEnglishMeaningFallback)
   }
 
-  @Test func examplesHaveNoTranslationInJapanese() throws {
+  @Test func panelHidesTheTranslationButTheCardKeepsIt() throws {
     let m = PanelModel(app: try app())
     m.open(with: "検討")
     #expect(m.draft?.example.ja == "その問題を<b>検討</b>しましょう。")
-    #expect(m.draft?.example.en == "")
+    #expect(m.hidesExampleTranslation)
+    let draft = try #require(m.draft)
+    let fields = AnkiNote.fields(
+      for: draft, directions: CardDirections(jpToEn: true, enToJp: false), language: .japanese)
+    #expect(
+      fields["ExampleEN"] == "Let's examine the problem.")
+    let english = PanelModel(app: try app())
+    english.app.settings.explanationLanguage = .english
+    english.open(with: "検討")
+    #expect(english.hidesExampleTranslation == false)
   }
 
   @Test func aiWritesOnlyTheExampleWhenTheDictionaryHasTheMeaning() async throws {
-    let claude = try fakeClaude(reply: "EXAMPLE: 来週までに<b>稟議</b>を回します。\nHINT: 社内の書面承認")
+    let claude = try fakeClaude(
+      reply:
+        "EXAMPLE: 来週までに<b>稟議</b>を回します。\nTRANSLATION: I will circulate it by next week.\nHINT: formal written approval"
+    )
     let m = PanelModel(app: try app(ai: true, claude: claude))
     m.open(with: "稟議")
     #expect(await eventually(timeout: .seconds(5)) { m.ai == .done })
     #expect(m.exampleSource == .ai)
     #expect(m.draft?.example.ja == "来週までに<b>稟議</b>を回します。")
-    #expect(m.draft?.example.en == "")
-    #expect(m.draft?.hint == "社内の書面承認")
+    #expect(m.draft?.example.en == "I will circulate it by next week.")  // for the card's hidden translation
+    #expect(m.draft?.hint == "formal written approval")  // the EN→JP card's English side
     #expect(m.draft?.meaningEn.hasPrefix(Self.ringiDefinition) == true)
   }
 
   @Test func aiWritesTheMeaningForAWordWithoutOne() async throws {
     let claude = try fakeClaude(
-      reply: "MEANING: 確かにそうだと認めること。\nEXAMPLE: 内容を<b>確認</b>します。\nHINT: 確かめる")
+      reply:
+        "MEANING: 確かにそうだと認めること。\nEXAMPLE: 内容を<b>確認</b>します。\nTRANSLATION: I will check it.\nHINT: verify"
+    )
     let m = PanelModel(app: try app(ai: true, claude: claude))
     m.open(with: "確認")
     #expect(await eventually(timeout: .seconds(5)) { m.ai == .done })
@@ -94,21 +109,21 @@ import Testing
     #expect(m.showsEnglishMeaningFallback == false)
   }
 
-  @Test func promptAsksForAMeaningOnlyWhenNeededAndNeverForATranslation() throws {
+  @Test func promptAsksForAMeaningOnlyWhenNeededAndAlwaysForAnEnglishTranslationAndHint() throws {
     let e = try JSONDecoder().decode(
       DictionaryEntry.self,
       from: Data(entry(["稟議"], [("りんぎ", ["*"])], pos: ["n"], glosses: ["circular"]).utf8))
-    let withDefinition = ExplanationPrompt.enrichmentInput(
-      word: "稟議", reading: "りんぎ", entry: e, language: .japanese)
+    let withDefinition = ExplanationPrompt.enrichmentInput(word: "稟議", reading: "りんぎ", entry: e)
     #expect(withDefinition.contains("MEANING:") == false)
-    #expect(withDefinition.contains("TRANSLATION:") == false)
+    #expect(withDefinition.contains("TRANSLATION: its English translation"))
+    #expect(withDefinition.contains("HINT: 2-5 English words"))
     let without = ExplanationPrompt.enrichmentInput(
-      word: "稟議", reading: "りんぎ", entry: e, language: .japanese, needsMeaning: true)
+      word: "稟議", reading: "りんぎ", entry: e, needsMeaning: true)
     #expect(without.contains("MEANING:"))
+    #expect(without.contains("TRANSLATION:"))
     #expect(
-      ExplanationPrompt.enrichmentInput(word: "稟議", reading: "りんぎ", entry: e).contains(
-        "TRANSLATION:"))
-    #expect(ExplanationPrompt.fullSystem(language: .japanese).contains("Leave example.en empty"))
+      ExplanationPrompt.fullSystem(language: .japanese).contains(
+        "Keep hint and example.en in English"))
   }
 
   @Test(arguments: [

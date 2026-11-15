@@ -19,52 +19,36 @@ enum ExplanationPrompt {
 
   /// Only the dictionary entry is sent: Word, Reading, part of speech and senses. The reply format and a
   /// filled-in sample go here, after the long cached word list, because Haiku follows them reliably only there.
-  /// In Japanese, `needsMeaning` asks for a definition too: only for a word without a local Japanese one.
+  /// The translation and Hint are English in both languages: the translation is the card's hidden "Show
+  /// translation", and the Hint sits on the EN→JP card's English side. `needsMeaning` (Japanese mode, a word
+  /// without a local Japanese definition) asks for a Japanese definition first.
   static func enrichmentInput(
-    word: String, reading: String, entry: DictionaryEntry, language: ExplanationLanguage = .english,
-    needsMeaning: Bool = false
+    word: String, reading: String, entry: DictionaryEntry, needsMeaning: Bool = false
   ) -> String {
     let senses = entry.senses.prefix(5).enumerated().map { index, sense in
       "\(index + 1). (\(sense.partsOfSpeech.joined(separator: ","))) \(sense.glosses.joined(separator: "; "))"
     }
     let entryText = (["Word: \(word)", "Reading: \(reading)", "Senses:"] + senses).joined(
       separator: "\n")
-    switch language {
-    case .english:
-      return entryText + """
+    let meaningLine =
+      needsMeaning
+      ? "MEANING: a short dictionary-style definition of the target word in natural Japanese (15-40 characters)\n"
+      : ""
+    let meaningSample = needsMeaning ? "MEANING: 関係者に書類を回して、決裁や承認を得ること。\n" : ""
+    return entryText + """
 
-        Reply with exactly these three lines and nothing else:
-        EXAMPLE: one short natural workplace sentence that uses the target word on its own with the given \
-        Reading (not inside a longer compound: for 野 read の, not 野球); wrap only the target word (in the form it takes in the \
-        sentence) in <b></b>
-        TRANSLATION: its English translation
-        HINT: 2-5 English words that tell the target word apart from synonyms with the same English gloss
+      Reply with exactly these \(needsMeaning ? "four" : "three") lines, in this order, and nothing else:
+      \(meaningLine)EXAMPLE: one short natural workplace sentence that uses the target word on its own with the \
+      given Reading (not inside a longer compound: for 野 read の, not 野球 or 野外); wrap only the target word (in \
+      the form it takes in the sentence) in <b></b>
+      TRANSLATION: its English translation
+      HINT: 2-5 English words that tell the target word apart from synonyms with the same English gloss
 
-        Format sample (for a different word):
-        EXAMPLE: 来週までに<b>稟議</b>を回してください。
-        TRANSLATION: Please circulate the approval request by next week.
-        HINT: formal written internal approval
-        """
-    case .japanese:
-      // No translation: in Japanese mode everything is Japanese, and the i+1 sentence uses known words.
-      let meaningLine =
-        needsMeaning
-        ? "MEANING: a short dictionary-style definition of the target word in natural Japanese (15-40 characters)\n"
-        : ""
-      let meaningSample = needsMeaning ? "MEANING: 関係者に書類を回して、決裁や承認を得ること。\n" : ""
-      return entryText + """
-
-        Reply with exactly these \(needsMeaning ? "three" : "two") lines, in this order, and nothing else:
-        \(meaningLine)EXAMPLE: one short natural workplace sentence that uses the target word on its own with \
-        the given Reading (not inside a longer compound: for 野 read の, not 野球); wrap only the target word (in the \
-        form it takes in the sentence) in <b></b>
-        HINT: 2-10 Japanese characters that tell the target word apart from synonyms with a similar meaning
-
-        Format sample (for a different word):
-        \(meaningSample)EXAMPLE: 来週までに<b>稟議</b>を回してください。
-        HINT: 社内の書面承認
-        """
-    }
+      Format sample (for a different word):
+      \(meaningSample)EXAMPLE: 来週までに<b>稟議</b>を回してください。
+      TRANSLATION: Please circulate the approval request by next week.
+      HINT: formal written internal approval
+      """
   }
 
   /// The Known words go in the system prompt, sorted, so it is identical across calls and gets cached.
@@ -147,9 +131,9 @@ enum ExplanationPrompt {
     case .japanese:
       fullSystemBase + """
 
-        Write meaning_en, hint, usage, scenarios and formality_note in natural Japanese, for a learner who \
-        studies Japanese through Japanese (the field names are historical). Leave example.en empty (""): \
-        everything is in Japanese.
+        Write meaning_en, usage, scenarios and formality_note in natural Japanese, for a learner who \
+        studies Japanese through Japanese (the field names are historical). Keep hint and example.en in English: \
+        they go on the Anki card's English side and its hidden translation.
         """
     }
   }

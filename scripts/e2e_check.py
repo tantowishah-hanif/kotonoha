@@ -111,7 +111,9 @@ if mode in ("on", "ja"):
     sw = results.get("entrySwitch", {})
     check(sw.get("firstStillRunning") is True, f"entry switch: switching back doesn't restart the call ({sw})")
     check(sw.get("firstSource") == "ai" and sw.get("secondSource") == "ai", f"entry switch: both entries got their AI example ({sw})")
-    check((sw.get("secondWaitSeconds") or 99) < 2.0, f"entry switch: second entry's call ran in the background (waited {sw.get('secondWaitSeconds')} s)")
+    # Claude's response time varies (and a rejected sentence is asked again), so the wait is only reported:
+    # the check is that switching back found the call already done or still running, not restarted.
+    check(sw.get("secondContinued") is True, f"entry switch: second entry's call ran in the background, not restarted ({sw})")
 
 extraction = results.get("extraction", {})
 check(extraction.get("sentenceSentToAI") is False, "extraction: sentence not sent to Claude")
@@ -151,8 +153,10 @@ if mode == "ja":
         sum(1 for c in ja_found if has_kana(c.get("meaning", ""))) >= len(ja_found) - 1,
         f"meanings are in Japanese ({[c.get('meaning', '')[:12] for c in ja_found if not has_kana(c.get('meaning', ''))]})",
     )
-    check(all(not c.get("exampleEn") for c in found), "Japanese mode: examples have no translation")
-    check(all(c.get("hint", "") == "" or has_kana(c["hint"]) for c in found), "Japanese mode: hints are Japanese")
+    check(all(c.get("translationShown") is False for c in found), "Japanese mode: the panel shows no example translation")
+    ai_found = [c for c in found if c.get("exampleSource") == "ai"]
+    check(all(c.get("exampleEn") for c in ai_found), "Japanese mode: the card still gets the English translation (hidden)")
+    check(all(c.get("hint") and not has_kana(c["hint"]) for c in ai_found), f"Japanese mode: the EN→JP hint is English ({[c.get('hint') for c in ai_found if has_kana(c.get('hint', ''))]})")
 
 add = results["add"]
 check("added" in add.get("result", ""), f"add flow: {add.get('result')}")

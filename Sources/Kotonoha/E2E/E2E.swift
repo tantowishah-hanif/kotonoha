@@ -181,13 +181,17 @@ enum E2E {
     let firstSource = "\(model.exampleSource)"
     let start = Date()
     model.select(entryID: second)
+    // Ran in the background: on switching back, the second entry's call is already done, or still the one
+    // started before the switch (a restart would show progress starting now).
+    let secondContinued: Bool =
+      if case .running(let since) = model.ai { since < start } else { model.exampleSource == .ai }
     await settle(model)
     snapshot(front(app).window, to: output.appending(path: "panel-entry-switch.png"))
     app.closeAllPanels()
     return [
       "firstStillRunning": firstStillRunning, "firstSource": firstSource,
       "secondSource": "\(model.exampleSource)",
-      "secondWaitSeconds": Date().timeIntervalSince(start),
+      "secondContinued": secondContinued, "secondWaitSeconds": Date().timeIntervalSince(start),
     ]
   }
 
@@ -536,6 +540,8 @@ enum E2E {
       result["exampleJa"] = draft.example.ja
       result["wholeWord"] = BoldExample.isWholeWord(draft.example.ja)
       result["exampleEn"] = draft.example.en
+      result["translationShown"] =
+        !model.hidesExampleTranslation && !draft.example.en.isEmpty && model.showsTranslation
       result["hint"] = draft.hint
     }
     return result

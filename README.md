@@ -108,7 +108,7 @@ Sentence translation needs macOS 26. Download Japanese and English once in **Sys
 
 ### Turn on AI
 
-Press **⌘,** to open Settings, go to the **AI** section and turn on **Use AI for i+1 examples**. When "AI is ready." appears, the next word you look up gets an AI i+1 example within a couple of seconds. A tag on the example shows whether you're seeing the dictionary example or the AI one. To get explanations in Japanese, set **Explanation language** to **Japanese (日本語で説明)**. This works with AI off too: definitions come from Japanese Wiktionary on your Mac, examples show without a translation, and with AI on the i+1 example and hint are in Japanese. If you installed Kotonoha before Japanese definitions existed, run `scripts/install.sh --update-dictionary` once.
+Press **⌘,** to open Settings, go to the **AI** section and turn on **Use AI for i+1 examples**. When "AI is ready." appears, the next word you look up gets an AI i+1 example within a couple of seconds. A tag on the example shows whether you're seeing the dictionary example or the AI one. To get explanations in Japanese, set **Explanation language** to **Japanese (日本語で説明)**. This works with AI off too: definitions come from Japanese Wiktionary on your Mac, the panel shows examples without a translation (the Anki card keeps it behind "Show translation"), and the EN→JP hint stays in English. If you installed Kotonoha before Japanese definitions existed, run `scripts/install.sh --update-dictionary` once.
 
 ### Everyday use
 

@@ -63,7 +63,7 @@ What the Word means: the English gloss from the Dictionary entry's top senses, o
 _Avoid_: Translation, definition
 
 **Explanation language**:
-The language of the Meaning, Hint and examples: English, or Japanese (Japanese definitions, Japanese Hint, examples without translation). Separate from the app's interface language.
+The language of the Meaning, Hint and examples: English, or Japanese (Japanese definitions; the panel shows examples without translation, while the card keeps the English translation hidden and an English Hint). Separate from the app's interface language.
 _Avoid_: Locale, UI language
 
 **Hint**:

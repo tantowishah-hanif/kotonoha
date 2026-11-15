@@ -34,7 +34,7 @@ struct ExampleCard: View {
         }
       } else {
         BoldExampleText(draft.example.ja)
-        if !draft.example.en.isEmpty {
+        if !draft.example.en.isEmpty, !model.hidesExampleTranslation {
           if model.showsTranslation {
             Text(draft.example.en).foregroundStyle(.secondary)
               .transition(.opacity)
