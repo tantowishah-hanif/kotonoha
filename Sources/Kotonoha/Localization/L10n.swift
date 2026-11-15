@@ -125,8 +125,8 @@ enum L10n {
     "In %@": "%@ にあり",
     "JP→EN card": "日→英カード",
     "Japanese (日本語で説明)": "日本語（日本語で説明）",
-    "Japanese needs AI: the dictionary only has English meanings, so AI writes the Japanese definition.":
-      "日本語には AI が必要です。辞書には英語の意味しかないため、AI が日本語の定義を書きます。",
+    "Japanese: definitions from Japanese Wiktionary on this Mac, examples without translation. With AI on, AI writes a definition only for words it doesn't have.":
+      "日本語：定義はこの Mac 上の日本語版ウィクショナリーから、例文は訳なしで表示します。AI オンのときは、定義がない語だけ AI が定義を書きます。",
     "Japanese word or sentence": "日本語の単語または文",
     "Keep exactly one <b>…</b> around the word in the example.":
       "例文では単語を <b>…</b> でちょうど 1 か所だけ囲んでください。",
@@ -143,6 +143,9 @@ enum L10n {
     "New": "新出",
     "Not in dictionary": "辞書にない",
     "Not in the dictionary": "辞書にありません",
+    "English meaning: no Japanese definition for this word.": "英語の意味です（この語には日本語の定義がありません）。",
+    "Japanese definitions aren't installed. Run scripts/install.sh --update-dictionary.":
+      "日本語の定義がインストールされていません。scripts/install.sh --update-dictionary を実行してください。",
     "Open in panel": "パネルで開く",
     "Also read %@ — open to choose": "%@ とも読みます — 開いて選んでください",
     "No dictionary words found in this sentence.": "この文に辞書の語は見つかりませんでした。",

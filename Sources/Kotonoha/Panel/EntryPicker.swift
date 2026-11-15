@@ -15,7 +15,7 @@ struct EntryPicker: View {
     ) {
       ForEach(entries) { entry in
         let word = entry.word(matching: matched)
-        Text("\(word)【\(entry.reading(for: word))】 \(entry.meaning(maxSenses: 1))").tag(entry.id)
+        Text("\(word)【\(entry.reading(for: word))】 \(model.shortMeaning(of: entry))").tag(entry.id)
       }
     }
     .pickerStyle(.radioGroup)

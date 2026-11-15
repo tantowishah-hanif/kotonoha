@@ -102,16 +102,16 @@ enum NoteType {
       letter-spacing: 0.02em;
       border: 1px solid currentColor;
     }
-    .badge[data-level="Casual"]     { color: #15803d; }
-    .badge[data-level="Neutral"]    { color: #57534e; }
-    .badge[data-level="Polite"]     { color: #1d4ed8; }
-    .badge[data-level="Humble"]     { color: #7e22ce; }
-    .badge[data-level="Respectful"] { color: #be123c; }
-    .nightMode .badge[data-level="Casual"],     .night_mode .badge[data-level="Casual"]     { color: #4ade80; }
-    .nightMode .badge[data-level="Neutral"],    .night_mode .badge[data-level="Neutral"]    { color: #d6d3d1; }
-    .nightMode .badge[data-level="Polite"],     .night_mode .badge[data-level="Polite"]     { color: #93c5fd; }
-    .nightMode .badge[data-level="Humble"],     .night_mode .badge[data-level="Humble"]     { color: #d8b4fe; }
-    .nightMode .badge[data-level="Respectful"], .night_mode .badge[data-level="Respectful"] { color: #fda4af; }
+    .badge[data-level="Casual"], .badge[data-level="カジュアル"] { color: #15803d; }
+    .badge[data-level="Neutral"], .badge[data-level="中立"] { color: #57534e; }
+    .badge[data-level="Polite"], .badge[data-level="丁寧"] { color: #1d4ed8; }
+    .badge[data-level="Humble"], .badge[data-level="謙譲"] { color: #7e22ce; }
+    .badge[data-level="Respectful"], .badge[data-level="尊敬"] { color: #be123c; }
+    .nightMode .badge[data-level="Casual"], .nightMode .badge[data-level="カジュアル"], .night_mode .badge[data-level="Casual"], .night_mode .badge[data-level="カジュアル"] { color: #4ade80; }
+    .nightMode .badge[data-level="Neutral"], .nightMode .badge[data-level="中立"], .night_mode .badge[data-level="Neutral"], .night_mode .badge[data-level="中立"] { color: #d6d3d1; }
+    .nightMode .badge[data-level="Polite"], .nightMode .badge[data-level="丁寧"], .night_mode .badge[data-level="Polite"], .night_mode .badge[data-level="丁寧"] { color: #93c5fd; }
+    .nightMode .badge[data-level="Humble"], .nightMode .badge[data-level="謙譲"], .night_mode .badge[data-level="Humble"], .night_mode .badge[data-level="謙譲"] { color: #d8b4fe; }
+    .nightMode .badge[data-level="Respectful"], .nightMode .badge[data-level="尊敬"], .night_mode .badge[data-level="Respectful"], .night_mode .badge[data-level="尊敬"] { color: #fda4af; }
     .badge[data-level="Humble"]::after     { content: " 謙譲"; }
     .badge[data-level="Respectful"]::after { content: " 尊敬"; }
     .example { margin-top: 24px; font-size: 20px; text-align: left; }

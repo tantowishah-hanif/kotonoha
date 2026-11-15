@@ -4,8 +4,10 @@ import SQLite3
 @testable import Kotonoha
 
 /// Builds a tiny dictionary with the same schema scripts/build-dictionary.py produces.
+/// `definitions`: Japanese definitions by entry id (the `definitions` table, language "ja").
 func makeStore(
-  entries: [(id: Int, common: Bool, json: String)], names: [String: String] = [:]
+  entries: [(id: Int, common: Bool, json: String)], names: [String: String] = [:],
+  definitions: [Int: [String]] = [:]
 )
   throws -> DictionaryStore
 {
@@ -20,6 +22,9 @@ func makeStore(
     CREATE TABLE entries(id INTEGER PRIMARY KEY, common INTEGER NOT NULL, data TEXT NOT NULL);
     CREATE TABLE forms(text TEXT NOT NULL, entry_id INTEGER NOT NULL);
     CREATE TABLE names(text TEXT PRIMARY KEY, type TEXT NOT NULL) WITHOUT ROWID;
+    CREATE TABLE definitions(
+      entry_id INTEGER NOT NULL, lang TEXT NOT NULL, senses TEXT NOT NULL, PRIMARY KEY (entry_id, lang)
+    ) WITHOUT ROWID;
     """)
   for entry in entries {
     let escaped = entry.json.replacingOccurrences(of: "'", with: "''")
@@ -28,6 +33,12 @@ func makeStore(
     for form in Set(decoded.kanji + decoded.readings.map(\.text)) {
       exec("INSERT INTO forms VALUES ('\(form)', \(entry.id))")
     }
+  }
+  for (id, senses) in definitions {
+    let json = String(decoding: try JSONEncoder().encode(senses), as: UTF8.self)
+    exec(
+      "INSERT INTO definitions VALUES (\(id), 'ja', '\(json.replacingOccurrences(of: "'", with: "''"))')"
+    )
   }
   for (text, type) in names { exec("INSERT INTO names VALUES ('\(text)', '\(type)')") }
   return try DictionaryStore(url: url)

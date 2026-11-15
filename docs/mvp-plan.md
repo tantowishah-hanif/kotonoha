@@ -108,7 +108,7 @@ Putting the reply format and a filled-in sample in the user message (not the sys
 The folder map, conventions and commands are in [AGENTS.md](../AGENTS.md#project-structure). In short: `Sources/Kotonoha/` is grouped by feature, one type per file, and `Tests/KotonohaTests/` mirrors it. `Resources/Info.plist` sets LSUIElement and NSAllowsLocalNetworking; `scripts/` holds install, bundle, test and e2e.
 - No API key and no secrets anywhere.
 - No App Sandbox (not distributed through the App Store), so outgoing network calls and running `claude` need no entitlements.
-- The dictionary (93 MB, built in ~20 s from ~25 MB of downloads) lives in `~/Library/Application Support/Kotonoha/`, outside the repo. JMdict/JMnedict (CC BY-SA 4.0, EDRDG) and Tatoeba (CC BY 2.0 FR) are credited in the README.
+- The dictionary (108 MB, built in ~1.5 min from ~90 MB of downloads, including the Japanese definitions of [ADR 0008](adr/0008-japanese-mode-definitions.md)) lives in `~/Library/Application Support/Kotonoha/`, outside the repo. JMdict/JMnedict (CC BY-SA 4.0, EDRDG), Tatoeba (CC BY 2.0 FR) and Japanese Wiktionary (CC BY-SA 4.0) are credited in the README.
 
 ## Status (2026-11-15)
 The MVP is built and verified by the unit suite (112 tests), live tests and `scripts/e2e.sh` (AI off, AI on, Japanese mode, Anki unreachable: all checks pass).

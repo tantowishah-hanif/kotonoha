@@ -59,11 +59,11 @@ The kana pronunciation of the Word. Two Words with the same spelling and differe
 _Avoid_: Yomikata, furigana, kana
 
 **Meaning**:
-What the Word means: the English gloss from the Dictionary entry's top senses, or, in the Japanese Explanation language, a Japanese definition written by Claude.
+What the Word means: the English gloss from the Dictionary entry's top senses, or, in the Japanese Explanation language, its Japanese definition from Japanese Wiktionary (written by Claude only for a word Wiktionary lacks, with AI on).
 _Avoid_: Translation, definition
 
 **Explanation language**:
-The language of the Meaning, Hint and other explained parts: English, or Japanese (needs AI). Separate from the app's interface language.
+The language of the Meaning, Hint and examples: English, or Japanese (Japanese definitions, Japanese Hint, examples without translation). Separate from the app's interface language.
 _Avoid_: Locale, UI language
 
 **Hint**:

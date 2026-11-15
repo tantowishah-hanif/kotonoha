@@ -19,8 +19,10 @@ enum ExplanationPrompt {
 
   /// Only the dictionary entry is sent: Word, Reading, part of speech and senses. The reply format and a
   /// filled-in sample go here, after the long cached word list, because Haiku follows them reliably only there.
+  /// In Japanese, `needsMeaning` asks for a definition too: only for a word without a local Japanese one.
   static func enrichmentInput(
-    word: String, reading: String, entry: DictionaryEntry, language: ExplanationLanguage = .english
+    word: String, reading: String, entry: DictionaryEntry, language: ExplanationLanguage = .english,
+    needsMeaning: Bool = false
   ) -> String {
     let senses = entry.senses.prefix(5).enumerated().map { index, sense in
       "\(index + 1). (\(sense.partsOfSpeech.joined(separator: ","))) \(sense.glosses.joined(separator: "; "))"
@@ -44,20 +46,22 @@ enum ExplanationPrompt {
         HINT: formal written internal approval
         """
     case .japanese:
+      // No translation: in Japanese mode everything is Japanese, and the i+1 sentence uses known words.
+      let meaningLine =
+        needsMeaning
+        ? "MEANING: a short dictionary-style definition of the target word in natural Japanese (15-40 characters)\n"
+        : ""
+      let meaningSample = needsMeaning ? "MEANING: 関係者に書類を回して、決裁や承認を得ること。\n" : ""
       return entryText + """
 
-        Reply with exactly these four lines and nothing else:
-        MEANING: a short dictionary-style definition of the target word in natural Japanese (15-40 characters)
-        EXAMPLE: one short natural workplace sentence that uses the target word on its own with the given \
-        Reading (not inside a longer compound: for 野 read の, not 野球); wrap only the target word (in the form it takes in the \
-        sentence) in <b></b>
-        TRANSLATION: its English translation
+        Reply with exactly these \(needsMeaning ? "three" : "two") lines, in this order, and nothing else:
+        \(meaningLine)EXAMPLE: one short natural workplace sentence that uses the target word on its own with \
+        the given Reading (not inside a longer compound: for 野 read の, not 野球); wrap only the target word (in the \
+        form it takes in the sentence) in <b></b>
         HINT: 2-10 Japanese characters that tell the target word apart from synonyms with a similar meaning
 
         Format sample (for a different word):
-        MEANING: 関係者に書類を回して、決裁や承認を得ること。
-        EXAMPLE: 来週までに<b>稟議</b>を回してください。
-        TRANSLATION: Please circulate the approval request by next week.
+        \(meaningSample)EXAMPLE: 来週までに<b>稟議</b>を回してください。
         HINT: 社内の書面承認
         """
     }
@@ -80,10 +84,13 @@ enum ExplanationPrompt {
       """
   }
 
-  /// Parses the (possibly still streaming) line-based reply. The last line may be incomplete.
-  static func enrichment(fromStreamedText text: String) -> Enrichment {
+  /// Parses the (possibly still streaming) line-based reply. The last line may be incomplete, unless
+  /// `complete` (the CLI's final text).
+  static func enrichment(fromStreamedText text: String, complete: Bool = false) -> Enrichment {
     var enrichment = Enrichment(example: .init(ja: "", en: ""), hint: "")
-    for line in text.split(separator: "\n", omittingEmptySubsequences: true) {
+    let lines = text.split(separator: "\n", omittingEmptySubsequences: true)
+    var exampleLine: Int?
+    for (index, line) in lines.enumerated() {
       let colon = line.firstIndex(of: ":") ?? line.endIndex
       let key = line[..<colon].trimmingCharacters(in: .whitespaces).uppercased()
       let value =
@@ -96,15 +103,22 @@ enum ExplanationPrompt {
       {
         enrichment.example.ja = BoldExample.keepOnlyTarget(
           line.trimmingCharacters(in: .whitespaces))
+        exampleLine = index
         continue
       }
       switch key {
-      case "EXAMPLE": enrichment.example.ja = BoldExample.keepOnlyTarget(value)
+      case "EXAMPLE":
+        enrichment.example.ja = BoldExample.keepOnlyTarget(value)
+        exampleLine = index
       case "TRANSLATION": enrichment.example.en = value
       case "HINT": enrichment.hint = value
       case "MEANING": enrichment.meaning = value
       default: continue
       }
+    }
+    if let exampleLine {
+      enrichment.exampleComplete =
+        complete || exampleLine < lines.count - 1 || text.hasSuffix("\n")
     }
     return enrichment
   }
@@ -134,7 +148,8 @@ enum ExplanationPrompt {
       fullSystemBase + """
 
         Write meaning_en, hint, usage, scenarios and formality_note in natural Japanese, for a learner who \
-        studies Japanese through Japanese (the field names are historical). example.en stays in English.
+        studies Japanese through Japanese (the field names are historical). Leave example.en empty (""): \
+        everything is in Japanese.
         """
     }
   }

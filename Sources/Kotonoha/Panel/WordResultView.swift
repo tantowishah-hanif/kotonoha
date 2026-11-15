@@ -11,10 +11,9 @@ struct WordResultView: View {
         WordHeader(word: draft.dictionaryForm, reading: draft.reading, level: draft.formalityLevel)
         VStack(alignment: .leading, spacing: 2) {
           Text(draft.meaningEn).font(.title3)
-          if model.app.settings.effectiveExplanationLanguage == .japanese,
-            !model.englishGloss.isEmpty, model.englishGloss != draft.meaningEn
-          {
-            Text(model.englishGloss).font(.callout).foregroundStyle(.secondary)
+          if model.showsEnglishMeaningFallback {
+            Text(tr("English meaning: no Japanese definition for this word."))
+              .font(.caption).foregroundStyle(.secondary)
           }
         }
         ExampleCard(model: model, draft: draft, extractSentence: extractSentence)
