@@ -50,10 +50,17 @@ final class LibraryModel {
     return draft != Self.draft(for: selected)
   }
 
+  /// Loads overlap (⌘R, opening the window, after Save); only the latest one may apply its result.
+  private var loadGeneration = 0
+
   func load() async {
+    loadGeneration += 1
+    let generation = loadGeneration
     state = .loading
     do {
-      notes = try await anki.libraryNotes()
+      let loaded = try await anki.libraryNotes()
+      guard generation == loadGeneration else { return }
+      notes = loaded
       state = .loaded
       if selected == nil {
         select(notes.first?.id)
@@ -61,6 +68,7 @@ final class LibraryModel {
         draft = Self.draft(for: selected)
       }
     } catch {
+      guard generation == loadGeneration else { return }
       state = .failed(tr((error as? AnkiClient.Failure)?.message ?? error.localizedDescription))
     }
   }

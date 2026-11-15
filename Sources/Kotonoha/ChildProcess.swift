@@ -1,0 +1,130 @@
+import Foundation
+import os
+
+/// A child process that never blocks a Swift concurrency thread. stderr is drained while it runs (a full pipe
+/// would stall the child), and `terminate()` is safe before, during and after launch: a process terminated
+/// before `start()` never launches.
+final class ChildProcess: @unchecked Sendable {
+  // @unchecked: `process` and the pipes are configured in init and then only touched under `state`'s lock or
+  // through thread-safe Foundation calls (run, terminate, file handle reads).
+  struct Exit: Sendable {
+    let status: Int32
+    let signalled: Bool
+    let stderr: Data
+  }
+
+  private struct State {
+    var started = false
+    var terminated = false
+    var exited = false
+    var stderrClosed = false
+    var errors = Data()
+    var waiters: [CheckedContinuation<Exit, Never>] = []
+  }
+
+  private let process = Process()
+  private let stdout = Pipe()
+  private let stderr = Pipe()
+  private let timeout: Duration
+  private let state = OSAllocatedUnfairLock(initialState: State())
+
+  init(
+    executable: URL, arguments: [String], environment: [String: String] = [:],
+    timeout: Duration = .seconds(120)
+  ) {
+    self.timeout = timeout
+    process.executableURL = executable
+    process.arguments = arguments
+    process.environment = ProcessInfo.processInfo.environment.merging(environment) { $1 }
+    // Outside any project, so no CLAUDE.md or project settings are picked up.
+    process.currentDirectoryURL = FileManager.default.temporaryDirectory
+    process.standardOutput = stdout
+    process.standardError = stderr
+    process.standardInput = FileHandle.nullDevice  // otherwise `claude -p` waits 3 s for stdin
+  }
+
+  /// Launches the process; its stdout, line by line.
+  func lines() throws -> AsyncLineSequence<FileHandle.AsyncBytes> {
+    try start()
+    return stdout.fileHandleForReading.bytes.lines
+  }
+
+  /// Runs the process to the end; its whole stdout. Cancelling the calling task terminates it.
+  func output() async throws -> (Data, Exit) {
+    try await withTaskCancellationHandler {
+      try start()
+      var data = Data()
+      for try await byte in stdout.fileHandleForReading.bytes { data.append(byte) }
+      let exit = await exit()
+      try Task.checkCancellation()
+      return (data, exit)
+    } onCancel: {
+      terminate()
+    }
+  }
+
+  /// Waits until the process has exited and its stderr is fully read.
+  func exit() async -> Exit {
+    await withCheckedContinuation { continuation in
+      let ready = state.withLock { state -> Exit? in
+        guard let exit = exitIfDone(state) else {
+          state.waiters.append(continuation)
+          return nil
+        }
+        return exit
+      }
+      if let ready { continuation.resume(returning: ready) }
+    }
+  }
+
+  func terminate() {
+    let running = state.withLock { state in
+      state.terminated = true
+      return state.started && !state.exited
+    }
+    if running { process.terminate() }
+  }
+
+  private func start() throws {
+    stderr.fileHandleForReading.readabilityHandler = { [weak self] handle in
+      let chunk = handle.availableData
+      if chunk.isEmpty { handle.readabilityHandler = nil }
+      self?.update { state in
+        if chunk.isEmpty { state.stderrClosed = true } else { state.errors.append(chunk) }
+      }
+    }
+    process.terminationHandler = { [weak self] _ in self?.update { $0.exited = true } }
+    do {
+      try state.withLock { state in
+        guard !state.terminated else { throw CancellationError() }
+        try self.process.run()
+        state.started = true
+      }
+    } catch {
+      stderr.fileHandleForReading.readabilityHandler = nil
+      throw error
+    }
+    let launched = process
+    DispatchQueue.global().asyncAfter(deadline: .now() + .seconds(Int(timeout.components.seconds)))
+    {
+      if launched.isRunning { launched.terminate() }
+    }
+  }
+
+  private func update(_ change: @Sendable (inout State) -> Void) {
+    let (exit, waiters) = state.withLock { state -> (Exit?, [CheckedContinuation<Exit, Never>]) in
+      change(&state)
+      guard let exit = exitIfDone(state) else { return (nil, []) }
+      defer { state.waiters = [] }
+      return (exit, state.waiters)
+    }
+    if let exit { waiters.forEach { $0.resume(returning: exit) } }
+  }
+
+  private func exitIfDone(_ state: State) -> Exit? {
+    guard state.exited, state.stderrClosed else { return nil }
+    return Exit(
+      status: process.terminationStatus, signalled: process.terminationReason == .uncaughtSignal,
+      stderr: state.errors)
+  }
+}

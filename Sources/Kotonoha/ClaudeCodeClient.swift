@@ -19,8 +19,8 @@ struct ClaudeCodeClient: Sendable {
   }
 
   /// Apps launched from Finder don't get the shell PATH: check the usual install locations,
-  /// then ask the user's login shell (covers npm, nvm, volta, custom prefixes). Call off the main thread.
-  static func locate() -> URL? {
+  /// then ask the user's login shell (covers npm, nvm, volta, custom prefixes).
+  static func locate() async -> URL? {
     let home = FileManager.default.homeDirectoryForCurrentUser.path
     let known = ["\(home)/.local/bin/claude", "/opt/homebrew/bin/claude", "/usr/local/bin/claude"]
     if let path = known.first(where: { FileManager.default.isExecutableFile(atPath: $0) }) {
@@ -28,7 +28,7 @@ struct ClaudeCodeClient: Sendable {
     }
     let shell = ProcessInfo.processInfo.environment["SHELL"] ?? "/bin/zsh"
     guard
-      let output = try? run(
+      let output = try? await run(
         URL(filePath: shell), ["-lic", "command -v claude"], timeout: .seconds(10)),
       let path = String(decoding: output, as: UTF8.self).split(separator: "\n").last.map(
         String.init),
@@ -39,9 +39,9 @@ struct ClaudeCodeClient: Sendable {
 
   let executable: URL
 
-  /// Whether Claude Code has a login (`claude auth status`). Call off the main thread.
-  func isLoggedIn() -> Bool {
-    guard let output = try? Self.run(executable, ["auth", "status"], timeout: .seconds(15)),
+  /// Whether Claude Code has a login (`claude auth status`).
+  func isLoggedIn() async -> Bool {
+    guard let output = try? await Self.run(executable, ["auth", "status"], timeout: .seconds(15)),
       let status = (try? JSONSerialization.jsonObject(with: output)) as? [String: Any]
     else { return false }
     return status["loggedIn"] as? Bool == true
@@ -63,13 +63,13 @@ struct ClaudeCodeClient: Sendable {
       + ["--verbose", "--include-partial-messages"]
       // Thinking adds 2–3 s and isn't needed for one sentence. Haiku may still think sometimes (measured 3/8).
       + ["--settings", #"{"alwaysThinkingEnabled":false}"#]
-    let process = RunningProcess(
+    let process = ChildProcess(
       executable: executable, arguments: arguments, environment: ["MAX_THINKING_TOKENS": "0"])
     return AsyncThrowingStream { continuation in
       let reader = Task.detached {
         do {
           var text = ""
-          for try await line in try process.start() {
+          for try await line in try process.lines() {
             switch try Self.streamEvent(line) {
             case .text(let chunk):
               text += chunk
@@ -83,7 +83,7 @@ struct ClaudeCodeClient: Sendable {
               continue
             }
           }
-          try process.finish()
+          try Self.check(await process.exit())
           continuation.finish()
         } catch {
           continuation.finish(throwing: error)
@@ -177,82 +177,27 @@ struct ClaudeCodeClient: Sendable {
   }
 
   private func call(_ arguments: [String]) async throws -> [String: Any] {
-    let executable = executable
-    let output = try await Task.detached {
-      try Self.run(executable, arguments, timeout: .seconds(120))
-    }.value
-    return try Self.result(from: output)
+    try Self.result(from: try await Self.run(executable, arguments, timeout: .seconds(120)))
   }
 
-  private static func run(_ executable: URL, _ arguments: [String], timeout: Duration) throws
+  /// Runs a short command to the end; cancelling the calling task terminates it.
+  private static func run(_ executable: URL, _ arguments: [String], timeout: Duration) async throws
     -> Data
   {
-    let process = Process()
-    process.executableURL = executable
-    process.arguments = arguments
-    // Outside any project, so no CLAUDE.md or project settings are picked up.
-    process.currentDirectoryURL = FileManager.default.temporaryDirectory
-    let stdout = Pipe()
-    let stderr = Pipe()
-    process.standardOutput = stdout
-    process.standardError = stderr
-    process.standardInput = FileHandle.nullDevice  // otherwise `claude -p` waits 3 s for stdin
-    try process.run()
-
-    DispatchQueue.global().asyncAfter(deadline: .now() + .seconds(Int(timeout.components.seconds)))
-    {
-      if process.isRunning { process.terminate() }
-    }
-    let output = stdout.fileHandleForReading.readDataToEndOfFile()
-    let errors = stderr.fileHandleForReading.readDataToEndOfFile()
-    process.waitUntilExit()
-
-    if process.terminationReason == .uncaughtSignal { throw Failure.timedOut }
-    if output.isEmpty {
-      let detail = String(decoding: errors, as: UTF8.self).trimmingCharacters(
-        in: .whitespacesAndNewlines)
-      throw Failure.failed(detail.isEmpty ? "exit code \(process.terminationStatus)" : detail)
-    }
+    let (output, exit) = try await ChildProcess(
+      executable: executable, arguments: arguments, timeout: timeout
+    ).output()
+    if exit.signalled { throw Failure.timedOut }
+    if output.isEmpty { try check(exit, evenOnSuccess: true) }
     return output
   }
-}
 
-/// A `claude` process whose stdout is read line by line while it runs.
-private final class RunningProcess: @unchecked Sendable {
-  private let process = Process()
-  private let stdout = Pipe()
-  private let stderr = Pipe()
-
-  init(executable: URL, arguments: [String], environment: [String: String] = [:]) {
-    process.executableURL = executable
-    process.arguments = arguments
-    process.environment = ProcessInfo.processInfo.environment.merging(environment) { $1 }
-    process.currentDirectoryURL = FileManager.default.temporaryDirectory
-    process.standardOutput = stdout
-    process.standardError = stderr
-    process.standardInput = FileHandle.nullDevice  // otherwise `claude -p` waits 3 s for stdin
-  }
-
-  func start() throws -> AsyncLineSequence<FileHandle.AsyncBytes> {
-    try process.run()
-    let process = process
-    DispatchQueue.global().asyncAfter(deadline: .now() + 120) {
-      if process.isRunning { process.terminate() }
-    }
-    return stdout.fileHandleForReading.bytes.lines
-  }
-
-  func finish() throws {
-    process.waitUntilExit()
-    guard process.terminationStatus != 0 else { return }
-    if process.terminationReason == .uncaughtSignal { throw ClaudeCodeClient.Failure.timedOut }
-    let detail = String(decoding: stderr.fileHandleForReading.readDataToEndOfFile(), as: UTF8.self)
-      .trimmingCharacters(in: .whitespacesAndNewlines)
-    throw ClaudeCodeClient.Failure.failed(
-      detail.isEmpty ? "exit code \(process.terminationStatus)" : detail)
-  }
-
-  func terminate() {
-    if process.isRunning { process.terminate() }
+  /// Turns a failed exit into the CLI's own error message.
+  private static func check(_ exit: ChildProcess.Exit, evenOnSuccess: Bool = false) throws {
+    guard exit.status != 0 || evenOnSuccess else { return }
+    if exit.signalled { throw Failure.timedOut }
+    let detail = String(decoding: exit.stderr, as: UTF8.self).trimmingCharacters(
+      in: .whitespacesAndNewlines)
+    throw Failure.failed(detail.isEmpty ? "exit code \(exit.status)" : detail)
   }
 }

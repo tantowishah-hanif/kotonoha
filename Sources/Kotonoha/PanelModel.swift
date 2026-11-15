@@ -631,6 +631,7 @@ final class PanelModel {
         guard !Task.isCancelled else { return }
         duplicate = Self.duplicate(from: hits, reading: draft.reading)
       } catch {
+        guard !Task.isCancelled else { return }
         duplicate = .unavailable
       }
       metrics.duplicateCheck = .now - start
@@ -676,12 +677,15 @@ final class PanelModel {
     let fields = AnkiNote.fields(for: draft, directions: directions)
     let cards = (directions.jpToEn ? 1 : 0) + (directions.enToJp ? 1 : 0)
     Task {
-      do {
-        _ = try await app.anki.addNote(fields: fields)
+      var failure: (any Error)?
+      do { _ = try await app.anki.addNote(fields: fields) } catch { failure = error }
+      // The user may have moved on to another word while the note was being added.
+      guard self.draft?.dictionaryForm == draft.dictionaryForm else { return }
+      if let failure {
+        add = .failed(tr((failure as? AnkiClient.Failure)?.message ?? failure.localizedDescription))
+      } else {
         add = .added(tr("Added 「%@」 (%d card(s)).", draft.dictionaryForm, cards))
         duplicate = .blocked(deck: app.settings.deck)
-      } catch {
-        add = .failed(tr((error as? AnkiClient.Failure)?.message ?? error.localizedDescription))
       }
     }
   }

@@ -64,7 +64,7 @@ struct LiveTests {
 
   @Test func iPlusOneExampleStreamsQuickly() async throws {
     let store = try DictionaryStore()
-    let client = ClaudeCodeClient(executable: try #require(ClaudeCodeClient.locate()))
+    let client = ClaudeCodeClient(executable: try #require(await ClaudeCodeClient.locate()))
     let known = Set(KnownWordsCache.load()?.words ?? [])
     var times: [Double] = []
     for word in ["検討", "共有", "確認", "了解"] {

@@ -284,6 +284,11 @@ struct AnkiClient: Sendable {
     ])
     do {
       return try await session.data(for: request).0
+    } catch let error as URLError where error.code == .cancelled {
+      // A superseded panel task, not a missing Anki: callers must not report "Anki isn't running".
+      throw CancellationError()
+    } catch is CancellationError {
+      throw CancellationError()
     } catch {
       throw Failure.notRunning
     }

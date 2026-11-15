@@ -75,11 +75,8 @@ final class AppState {
 
   private func checkClaude() async {
     if claude == nil { setup.claude = tr("Checking AI…") }
-    let found = await Task.detached { () -> (ClaudeCodeClient?, Bool) in
-      guard let executable = ClaudeCodeClient.locate() else { return (nil, false) }
-      let client = ClaudeCodeClient(executable: executable)
-      return (client, client.isLoggedIn())
-    }.value
+    let client = await ClaudeCodeClient.locate().map(ClaudeCodeClient.init(executable:))
+    let found = (client, await client?.isLoggedIn() ?? false)
     claude = found.0
     setup.claude =
       switch found {
@@ -132,6 +129,8 @@ final class AppState {
       async let fields = anki.noteTypeFields()
       (deckStats, noteTypeFields) = try await (stats, fields)
       setup.anki = nil
+    } catch is CancellationError {
+      return
     } catch {
       setup.anki = tr("Anki isn't running, or AnkiConnect isn't installed (add-on 2055492159).")
     }
