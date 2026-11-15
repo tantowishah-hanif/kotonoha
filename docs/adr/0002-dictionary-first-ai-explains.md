@@ -1,5 +1,5 @@
 ---
-status: accepted; what AI writes is narrowed by ADR-0003
+status: accepted; what AI writes is narrowed by ADR-0003; ADR-0008 lets AI write the Meaning in Japanese mode
 ---
 
 # Dictionary first, AI explains

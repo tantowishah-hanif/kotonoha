@@ -2,7 +2,7 @@ import Foundation
 import NaturalLanguage
 
 /// Splits a Japanese sentence into dictionary words, entirely on this Mac. The sentence itself is never sent
-/// to Claude and never saved (see "Extracting words" in docs/mvp-plan.md).
+/// to Claude and never saved (ADR 0004).
 struct WordExtractor: Sendable {
   struct Candidate: Equatable, Sendable, Identifiable {
     /// As written in the sentence (may be inflected).
