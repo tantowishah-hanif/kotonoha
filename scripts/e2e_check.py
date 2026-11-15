@@ -39,19 +39,19 @@ check(case("long-katakana").get("word") == "ソフトウェアエンジニア", 
 for name in ("phrase-with-name", "phrase"):
     check(case(name).get("lookup") == "sentence", f"{case(name).get('text')} → broken into words ({case(name).get('lookup')})")
     check({"成長", "能力"} <= set(case(name).get("candidates", [])), f"{name}: 成長 and 能力 found ({case(name).get('candidates')})")
-    check("ログ" not in case(name).get("candidates", []), f"{name}: no ログ fragment from ログラス")
+    check("ノート" not in case(name).get("candidates", []), f"{name}: no ノート fragment from ノートラス")
     check(case(name).get("canAskAI") is False, f"{name}: a sentence-like phrase can't be sent to AI whole")
 check("300" in case("too-long").get("message", ""), "too-long → says it is over 300 characters, not 'words only'")
 compound = case("katakana-compound")
-check(compound.get("unknownWords") == ["デモテナント"], f"デモテナント listed whole as not in the dictionary ({compound.get('candidates')})")
-check(not {"デモ", "テナント"} & set(compound.get("candidates", [])), "no デモ / テナント fragments")
+check(compound.get("unknownWords") == ["テストサーバー"], f"テストサーバー listed whole as not in the dictionary ({compound.get('candidates')})")
+check(not {"テスト", "サーバー"} & set(compound.get("candidates", [])), "no テスト / サーバー fragments")
 slack = case("slack-emoji")
 check(slack.get("lookup") == "sentence", f"Slack message with emoji codes → word list ({slack.get('lookup')})")
 check(":" not in slack.get("shownText", ":"), "Slack emoji codes removed from the text")
-check(case("unknown").get("canAskAI") is True, "ログラス (one unknown word) can be asked")
+check(case("unknown").get("canAskAI") is True, "ノートラス (one unknown word) can be asked")
 check(case("name").get("lookup") == "name", "佐藤 → name")
-check(case("unknown").get("lookup") == "notFound", "ログラス → not found")
-check(case("unknown").get("ai") == "idle", "ログラス is not sent to Claude automatically")
+check(case("unknown").get("lookup") == "notFound", "ノートラス → not found")
+check(case("unknown").get("ai") == "idle", "ノートラス is not sent to Claude automatically")
 
 # Japanese input method: the placeholder hides while text is being composed (not yet committed).
 composing = results.get("composing", {})
@@ -102,7 +102,7 @@ if mode in ("on", "ja"):
         check(c.get("exampleSource") == "ai", f"{c['name']}: i+1 example arrived ({c.get('aiMessage') or c.get('ai')})")
     example_ms = [c["aiExampleMs"] for c in found if c.get("aiExampleMs") is not None]
     ask = {c["name"]: c for c in results.get("askAI", [])}
-    check(any(k in ask.get("ask-name", {}).get("aiMessage", "") for k in ("Not a word", "単語ではありません")), f"Ask AI on ログラス → not a word ({ask.get('ask-name', {}).get('aiMessage')})")
+    check(any(k in ask.get("ask-name", {}).get("aiMessage", "") for k in ("Not a word", "単語ではありません")), f"Ask AI on ノートラス → not a word ({ask.get('ask-name', {}).get('aiMessage')})")
     check(ask.get("ask-compound", {}).get("exampleSource") == "ai", f"Ask AI on 未学習 → explanation ({ask.get('ask-compound', {}).get('aiMessage')})")
     check(BOLD_OK(ask.get("ask-compound", {}).get("exampleJa", "")), "Ask AI example marks the word")
     for c in found:

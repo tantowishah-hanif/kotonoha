@@ -3,7 +3,7 @@
 /// Built from the local dictionary only.
 struct WordPreviewContent: Equatable {
   let candidate: WordExtractor.Candidate
-  /// Nil for a word that isn't in the dictionary (デモテナント).
+  /// Nil for a word that isn't in the dictionary (テストサーバー).
   let entry: DictionaryEntry?
   let otherReadings: [String]
   let definition: Definition?

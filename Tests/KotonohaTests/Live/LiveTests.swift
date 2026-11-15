@@ -35,7 +35,7 @@ struct LiveTests {
     })
   func sentenceTranslatesOnThisMac() async throws {
     let translator = Translators.system
-    for sentence in ["ログラスで成長させたい能力", "お客様のご要望を確認したうえで、対応方針を検討させていただきます。"] {
+    for sentence in ["ノートラスで成長させたい能力", "お客様のご要望を確認したうえで、対応方針を検討させていただきます。"] {
       let start = ContinuousClock.now
       let english = try await translator.translate(sentence)
       print("LIVE translation \(ContinuousClock.now - start): \(sentence) → \(english)")

@@ -10,11 +10,11 @@ import Testing
     let store = try makeStore(entries: [
       (1, true, entry(["成長"], [("せいちょう", ["*"])], pos: ["n", "vs"], glosses: ["growth"])),
       (2, true, entry(["能力"], [("のうりょく", ["*"])], pos: ["n"], glosses: ["ability"])),
-      (3, true, entry([], [("ログ", ["*"])], pos: ["n"], glosses: ["log"])),
+      (3, true, entry([], [("ノート", ["*"])], pos: ["n"], glosses: ["notebook"])),
       (4, true, entry(["学習"], [("がくしゅう", ["*"])], pos: ["n", "vs"], glosses: ["study"])),
       (5, true, entry([], [("ラス", ["*"])], pos: ["n"], glosses: ["lath"])),
-      (6, true, entry([], [("デモ", ["*"])], pos: ["n"], glosses: ["demonstration"])),
-      (7, true, entry([], [("テナント", ["*"])], pos: ["n"], glosses: ["tenant"])),
+      (6, true, entry([], [("テスト", ["*"])], pos: ["n"], glosses: ["test"])),
+      (7, true, entry([], [("サーバー", ["*"])], pos: ["n"], glosses: ["server"])),
       (8, true, entry(["削除"], [("さくじょ", ["*"])], pos: ["n", "vs"], glosses: ["deletion"])),
     ])
     let settings = testSettings()
@@ -37,17 +37,17 @@ import Testing
 
   @Test func katakanaNameIsNotChoppedIntoFragments() throws {
     let m = try model()
-    m.open(with: "ログラスで成長させたい能力")
-    // No ログ or ラス from ログラス: it is listed whole, as not in the dictionary.
-    #expect(try #require(phraseWords(m)).words == ["ログラス", "成長", "能力"])
-    m.open(with: "ログラス")
-    #expect(m.lookup == .notFound(word: "ログラス"))
+    m.open(with: "ノートラスで成長させたい能力")
+    // No ノート or ラス from ノートラス: it is listed whole, as not in the dictionary.
+    #expect(try #require(phraseWords(m)).words == ["ノートラス", "成長", "能力"])
+    m.open(with: "ノートラス")
+    #expect(m.lookup == .notFound(word: "ノートラス"))
   }
 
   @Test(arguments: [
-    ("削除デモテナント", ["削除", "デモテナント"], [true, false]),
-    ("デモテナントの削除", ["デモテナント", "削除"], [false, true]),
-    ("テナントの削除", ["テナント", "削除"], [true, true]),
+    ("削除テストサーバー", ["削除", "テストサーバー"], [true, false]),
+    ("テストサーバーの削除", ["テストサーバー", "削除"], [false, true]),
+    ("サーバーの削除", ["サーバー", "削除"], [true, true]),
   ])
   func katakanaCompoundNotInTheDictionaryIsListedWhole(
     text: String, words: [String], inDictionary: [Bool]
@@ -62,8 +62,8 @@ import Testing
 
   @Test func unknownKatakanaAloneIsNotFoundNotAListOfItself() throws {
     let m = try model(ai: true)
-    m.open(with: "デモテナント")
-    #expect(m.lookup == .notFound(word: "デモテナント"))
+    m.open(with: "テストサーバー")
+    #expect(m.lookup == .notFound(word: "テストサーバー"))
     #expect(m.canAskAI)
   }
 
@@ -88,7 +88,7 @@ import Testing
 
   @Test func aSentenceLikePhraseIsNeverSentToAIWhole() throws {
     let m = try model(ai: true)
-    m.open(with: "ログラスで成長させたい能力")
+    m.open(with: "ノートラスで成長させたい能力")
     #expect(!m.canAskAI)
     m.askAIAnyway()  // even if called directly
     #expect(m.ai == .idle)
@@ -100,7 +100,7 @@ import Testing
 
   @Test func aSingleUnknownWordOrCompoundCanBeAsked() throws {
     let m = try model(ai: true)
-    m.open(with: "ログラス")
+    m.open(with: "ノートラス")
     #expect(m.canAskAI)
     m.open(with: "未学習")  // a kanji compound: its part 学習 is listed, but it is one word
     #expect(m.canAskAI)

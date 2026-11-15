@@ -3,7 +3,7 @@
 The MVP is the core: copy a word, look it up, add a minimal card to Anki, with an optional AI example. It describes the app as built (2026-11-15). Features added later are recorded as decisions in [adr/](adr/).
 
 ## Context
-The user (new-grad engineer at Loglass, learning Japanese for work) used to run a manual pipeline: text → AI → top kotoba → sentences → PDF → Chrome → Yomitan → Anki. Kotonoha cuts this to: copy a word → dictionary result → add to Anki. Work sentences are never sent to AI.
+The user (new-grad engineer at a Japanese company, learning Japanese for work) used to run a manual pipeline: text → AI → top kotoba → sentences → PDF → Chrome → Yomitan → Anki. Kotonoha cuts this to: copy a word → dictionary result → add to Anki. Work sentences are never sent to AI.
 
 Decisions confirmed by the user:
 - **Native macOS app, SwiftUI**, living in the **menu bar with a global hotkey** (⌥Space)
@@ -39,13 +39,13 @@ Only a single Japanese word may leave the Mac (`WordsOnlyRule`):
 Claude receives only the Word and its dictionary entry (Reading, part of speech, senses). The i+1 example starts automatically only for words found in JMdict. Unknown words, which is where client names and internal codenames end up, are sent only when the user clicks "Ask AI anyway". The panel footer says "AI on · only the word and its dictionary entry are sent" or "AI off · everything stays on this Mac".
 
 ## Word identity
-- The note's **Word is the JMdict headword** found for the copied text: exact match, then a small rule-based de-inflector (`伺いました` → `伺う`, `書かれました` → `書く`), then the longest dictionary prefix followed only by hiragana (`検討させていただきます` → `検討`, `対応できません` → `対応`). する-verbs keep the noun headword (`検討`). The hiragana-only rule stops `ログラス` from matching `ログ`. macOS `NLTagger` gives no Japanese lemmas (checked 2026-11-15), so this is done in code.
+- The note's **Word is the JMdict headword** found for the copied text: exact match, then a small rule-based de-inflector (`伺いました` → `伺う`, `書かれました` → `書く`), then the longest dictionary prefix followed only by hiragana (`検討させていただきます` → `検討`, `対応できません` → `対応`). する-verbs keep the noun headword (`検討`). The hiragana-only rule stops `ノートラス` from matching `ノート`. macOS `NLTagger` gives no Japanese lemmas (checked 2026-11-15), so this is done in code.
 - **Reading** is the first JMdict reading that applies to that kanji form; homographs are separate entries the user picks from. Usually-kana words (ありがとう) show their kana form.
 - A duplicate is **Word + Reading**. Same Word with a different Reading is a different note: the panel shows "Same word with another reading in Anki" but Add stays enabled.
 - A card can be added even if the AI part fails (dictionary fields and the Tatoeba example).
 
 ## Example sentences
-- **Default (AI off):** the first Tatoeba sentence attached to the chosen entry (`jmdict-examples-eng` from jmdict-simplified, built into the SQLite file by `scripts/build-dictionary.py`). The Word is bolded where it appears; for an inflected form the app bolds the longest matching prefix, or nothing. No Tatoeba sentence → no Example. Measured on the user's ログラス deck: 67% of its words have one.
+- **Default (AI off):** the first Tatoeba sentence attached to the chosen entry (`jmdict-examples-eng` from jmdict-simplified, built into the SQLite file by `scripts/build-dictionary.py`). The Word is bolded where it appears; for an inflected form the app bolds the longest matching prefix, or nothing. No Tatoeba sentence → no Example. Measured on the user's work-vocabulary deck: 67% of its words have one.
 - **i+1 (AI on):** Claude writes one example where every word except the target is a Known word, plus the Hint when EN→JP is ticked.
   - **Known words:** the word field of *started* cards in the decks chosen in Settings, plus every card in decks marked "treat all as known" (default on for Ankidrone N5 and N4). Built from AnkiConnect (`findCards "deck:…" -is:new` → `cardsInfo`/`notesInfo`), cached in `~/Library/Application Support/Kotonoha/known-words.json`, refreshed at most once a day or on demand. It holds only the user's study vocabulary, never work text.
   - Vocabulary only; grammar isn't checked.
@@ -120,7 +120,7 @@ The MVP is built and verified by the unit suite (112 tests), live tests and `scr
 | Duplicate check across Checked decks | max ~200 ms, median ~60 ms |
 | i+1 example (AI on, 4,814 Known words) | median 1.5–1.9 s; 32 of 33 under 3 s across three E2E runs; slowest ~4.5 s |
 | Ask AI (word not in JMdict, Opus 5.5) | 5–11 s |
-| JMdict coverage of the user's ログラス deck | 97% of words; 67% have a Tatoeba example |
+| JMdict coverage of the user's work-vocabulary deck | 97% of words; 67% have a Tatoeba example |
 
 Why the i+1 tail exceeds 3 s: Haiku 5.5 sometimes decides to think (~500 tokens) before writing. Claude Code exposes no reliable way to switch that off; `alwaysThinkingEnabled: false` plus `MAX_THINKING_TOKENS=0` cut it from most calls but not all. While it waits, the example area shows progress with the elapsed seconds; the Tatoeba example appears only if the AI call fails.
 
@@ -135,7 +135,7 @@ Also found and fixed during testing: `.fullSizeContentView` on the self-sizing p
 6. Copy `approval` → "Japanese words only"; nothing is ever sent for a sentence
 7. `検討させていただきます` → Word `検討`; `伺いました` → `伺う`
 8. `生物` → two entries; after adding せいぶつ, なまもの shows the other-reading hint
-9. `ログラス` → "not in the dictionary", nothing sent until "Ask AI anyway"; `佐藤` → shown as a surname
+9. `ノートラス` → "not in the dictionary", nothing sent until "Ask AI anyway"; `佐藤` → shown as a surname
 10. Quit Anki → footer shows the Anki problem, Add disabled
 11. Library: list, search, edit, add a direction, delete
 12. `scripts/test.sh` offline suite; `KOTONOHA_LIVE=1 scripts/test.sh --filter Live` for the real dictionary, Anki (read-only) and Claude Code
@@ -144,7 +144,7 @@ Also found and fixed during testing: `.fullSizeContentView` on the self-sizing p
 - AnkiConnect installed 2026-11-15 and reachable; MDM did not block it, nor the locally signed app.
 - `<details>` reveals on AnkiMobile/AnkiDroid not yet checked on a phone.
 - ⌥Space may clash with another app's shortcut; it is hard-coded (an alert explains the clash).
-- **Unconfirmed:** whether Loglass policy allows a personal tool to use the company Claude seat this way.
+- **Unconfirmed:** whether company policy allows a personal tool to use the company Claude seat this way.
 
 ## Out of scope (later)
 Distribution beyond the source install (notarized app, in-app dictionary download, first-run setup window), online version, text over 300 characters, English → Japanese lookup, TTS audio, duplicate checks against Yomitan notes, a configurable hotkey. Library: learning stats, bulk delete, removing a card direction, undo, offline access.

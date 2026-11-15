@@ -16,8 +16,8 @@ import Testing
       (2, true, entry(["必要"], [("ひつよう", ["*"])], pos: ["adj-na", "n"], glosses: ["necessary"])),
       (3, true, entry(["生物"], [("せいぶつ", ["*"])], pos: ["n"], glosses: ["living thing"])),
       (4, false, entry(["生物"], [("なまもの", ["*"])], pos: ["n"], glosses: ["raw food"])),
-      (5, true, entry([], [("デモ", ["*"])], pos: ["n"], glosses: ["demonstration"])),
-      (6, true, entry([], [("テナント", ["*"])], pos: ["n"], glosses: ["tenant"])),
+      (5, true, entry([], [("テスト", ["*"])], pos: ["n"], glosses: ["test"])),
+      (6, true, entry([], [("サーバー", ["*"])], pos: ["n"], glosses: ["server"])),
     ])
     let settings = testSettings()
     settings.aiEnabled = ai
@@ -59,7 +59,7 @@ import Testing
 
   @Test func wordNotInTheDictionaryHasNoEntry() throws {
     let m = try model()
-    m.open(with: "デモテナントが必要です。")
+    m.open(with: "テストサーバーが必要です。")
     let unknown = try #require(try candidates(m).first { $0.inDictionary == false })
     m.preview(unknown)
     #expect(m.wordPreview?.entry == nil)
