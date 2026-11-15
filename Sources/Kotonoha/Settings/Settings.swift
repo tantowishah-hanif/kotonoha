@@ -51,10 +51,6 @@ final class AppSettings {
     didSet { defaults.set(appLanguage.rawValue, forKey: Key.appLanguage) }
   }
 
-  /// Japanese explanations only when AI is on; otherwise the dictionary's English.
-  var effectiveExplanationLanguage: ExplanationLanguage {
-    aiEnabled ? explanationLanguage : .english
-  }
   /// The deck Kotonoha adds to (Settings → Kotonoha deck; end-to-end tests override it with -KotonohaDeck).
   /// Change it with `AppState.changeDeck`, which also moves Kotonoha's cards in Anki.
   var deck: String {

@@ -8,7 +8,11 @@ struct CardDirections: Equatable, Sendable {
 
 /// Turns an Explanation into Anki field values. Claude's text is escaped; only the Example keeps its `<b>`.
 enum AnkiNote {
-  static func fields(for explanation: Explanation, directions: CardDirections) -> [String: String] {
+  /// In Japanese, the politeness badge is stored in Japanese too (the card prints the field as is).
+  static func fields(
+    for explanation: Explanation, directions: CardDirections,
+    language: ExplanationLanguage = .english
+  ) -> [String: String] {
     [
       "Word": escape(explanation.dictionaryForm),
       "Reading": escape(explanation.reading),
@@ -16,7 +20,7 @@ enum AnkiNote {
       "Hint": escape(explanation.hint),
       "Usage": escape(explanation.usage),
       "Scenarios": scenariosHTML(explanation.scenarios),
-      "FormalityLevel": explanation.formalityLevel.rawValue,
+      "FormalityLevel": explanation.formalityLevel.cardLabel(language),
       "FormalityNote": escape(explanation.formalityNote),
       "Example": exampleHTML(explanation.example.ja),
       "ExampleEN": escape(explanation.example.en),

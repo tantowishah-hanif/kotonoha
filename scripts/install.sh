@@ -37,7 +37,7 @@ fi
 
 dictionary="$support/Kotonoha/dictionary.sqlite"
 if [ ! -f "$dictionary" ] || [ "${1:-}" = "--update-dictionary" ]; then
-    echo "==> Downloading the dictionary (JMdict + Tatoeba examples + JMnedict, ~30 MB, ~1 min)…"
+    echo "==> Downloading the dictionary (JMdict + Tatoeba examples + JMnedict + Japanese Wiktionary, ~90 MB, ~2 min)…"
     python3 -I scripts/build-dictionary.py
 fi
 

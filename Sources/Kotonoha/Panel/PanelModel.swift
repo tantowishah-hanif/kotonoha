@@ -21,8 +21,8 @@ final class PanelModel {
   var exampleSource: ExampleSource = .none
   /// The current Explanation came from History (no Claude call was made).
   var fromHistory = false
-  /// The dictionary's English gloss, shown under a Japanese Meaning in Japanese explanation mode.
-  var englishGloss = ""
+  /// The selected entry's meanings in the Explanation language (English when it has none in Japanese).
+  private(set) var definition: Definition?
   var ai: Progress = .idle
   /// With "hide translation" on: whether this lookup's Example translation has been revealed.
   var translationRevealed = false
@@ -76,7 +76,7 @@ final class PanelModel {
     for item in entryAI.values { item.task?.cancel() }
   }
 
-  private var language: ExplanationLanguage { app.settings.effectiveExplanationLanguage }
+  private var language: ExplanationLanguage { app.settings.explanationLanguage }
   private var savesHistory: Bool { origin == .normal && app.settings.keepHistory }
 
   // MARK: Look up
@@ -115,7 +115,7 @@ final class PanelModel {
     selectedEntryID = nil
     exampleSource = .none
     fromHistory = false
-    englishGloss = ""
+    definition = nil
     translationRevealed = false
     ai = .idle
     duplicate = .none
@@ -179,17 +179,18 @@ final class PanelModel {
     aiTask?.cancel()
     let word = entry.word(matching: form)
     let reading = entry.reading(for: word)
-    let tatoeba = entry.example(for: word)
+    let tatoeba = Self.example(entry.example(for: word), in: language)
     currentEntry = (entry, word, reading)
     selectedEntryID = entry.id
     add = .idle
     fromHistory = false
     translationRevealed = false
-    englishGloss = entry.meaning()
+    let definition = Definition(entry: entry, language: language, store: app.store)
+    self.definition = definition
     exampleSource = tatoeba == nil ? .none : .tatoeba
     draft = Explanation(
       isWord: true, reason: "", dictionaryForm: word, reading: reading,
-      meaningEn: entry.meaning(), hint: "", usage: "", scenarios: [],
+      meaningEn: definition.summary(), hint: "", usage: "", scenarios: [],
       example: tatoeba ?? .init(ja: "", en: ""), formalityLevel: entry.formalityLevel,
       formalityNote: "")
     checkDuplicate()
@@ -222,6 +223,8 @@ final class PanelModel {
 
   private func show(_ saved: HistoryEntry) {
     draft = saved.explanation
+    // Saved before Japanese mode dropped translations: everything stays Japanese.
+    if language == .japanese { draft?.example.en = "" }
     exampleSource =
       saved.aiExample ? .ai : (saved.explanation.example.ja.isEmpty ? .none : .tatoeba)
     fromHistory = true
@@ -241,7 +244,7 @@ final class PanelModel {
     entryAI[current.entry.id] = nil
     lookupStart = .now
     fromHistory = false
-    if let tatoeba = current.entry.example(for: current.word) {
+    if let tatoeba = Self.example(current.entry.example(for: current.word), in: language) {
       draft?.example = tatoeba
       exampleSource = .tatoeba
     }
@@ -256,6 +259,8 @@ final class PanelModel {
     let id = entry.id
     let knownWords = app.knownWords
     let language = language
+    // A Japanese definition from the local dictionary needs no AI; only a word without one asks for it.
+    let needsMeaning = language == .japanese && definition?.isLocal != true
     entryAI[id]?.task?.cancel()
     entryAI[id] = EntryAI(draft: base, source: exampleSource, progress: .idle)
     if delay == .zero {
@@ -280,14 +285,15 @@ final class PanelModel {
       let start = ContinuousClock.now
       do {
         for try await enrichment in client.enrich(
-          word: word, reading: reading, entry: entry, knownWords: knownWords, language: language)
+          word: word, reading: reading, entry: entry, knownWords: knownWords, language: language,
+          needsMeaning: needsMeaning)
         {
           guard !Task.isCancelled, var item = entryAI[id] else { return }
           item.draft.hint = enrichment.hint
-          if !enrichment.meaning.isEmpty { item.draft.meaningEn = enrichment.meaning }
-          // Swap in the AI sentence only once it is complete (its translation has started), so the Tatoeba
-          // example doesn't flicker into a half-written sentence.
-          if !enrichment.example.en.isEmpty,
+          if needsMeaning, !enrichment.meaning.isEmpty { item.draft.meaningEn = enrichment.meaning }
+          // Swap in the AI sentence only once its line is complete, so the Tatoeba example doesn't flicker
+          // into a half-written sentence.
+          if enrichment.exampleComplete,
             let sentence = BoldExample.retarget(enrichment.example.ja, word: word, reading: reading)
           {
             if item.source != .ai, selectedEntryID == id { metrics.aiExample = .now - start }
@@ -346,7 +352,8 @@ final class PanelModel {
     }
     let language = language
     startAI { [weak self] client in
-      let explanation = try await client.explain(word: word, language: language)
+      var explanation = try await client.explain(word: word, language: language)
+      if language == .japanese { explanation.example.en = "" }
       guard let self, !Task.isCancelled else { return }
       guard explanation.isWord else { throw NotAWord(reason: explanation.reason) }
       draft = explanation
@@ -422,7 +429,7 @@ final class PanelModel {
       lookup = .blocked(app.setup.dictionary ?? tr("Dictionary unavailable."))
       return false
     }
-    let candidates = WordExtractor(store: store).extract(sentence)
+    let candidates = WordExtractor(store: store, language: language).extract(sentence)
     // Only unknown katakana (デモテナント itself): show "not found" and Ask AI, not a list of itself.
     if phrase != nil, !candidates.contains(where: \.inDictionary) { return false }
     lookup = .sentence(candidates: candidates, phrase: phrase)
@@ -512,7 +519,7 @@ final class PanelModel {
   /// Shows `candidate` in the Word preview. Local only: nothing is sent, and History records nothing.
   func preview(_ candidate: WordExtractor.Candidate) {
     guard wordPreview?.candidate != candidate, let store = app.store else { return }
-    wordPreview = WordPreviewContent(candidate: candidate, store: store)
+    wordPreview = WordPreviewContent(candidate: candidate, store: store, language: language)
   }
 
   /// Moves the Word preview to the next (`1`) or previous (`-1`) word, stopping at either end.
@@ -527,6 +534,27 @@ final class PanelModel {
     guard case .sentence(let candidates, _) = lookup, !candidates.isEmpty else { return false }
     listFocusRequest += 1
     return true
+  }
+
+  /// One line of `entry`'s meaning in the Explanation language (the entry picker's rows).
+  func shortMeaning(of entry: DictionaryEntry) -> String {
+    Definition(entry: entry, language: language, store: app.store).summary(maxSenses: 1)
+  }
+
+  /// Whether the Meaning shown is the English fallback for a word without a Japanese definition (AI didn't
+  /// replace it).
+  var showsEnglishMeaningFallback: Bool {
+    guard let definition, definition.isEnglishFallback, let draft else { return false }
+    return draft.meaningEn == definition.summary()
+  }
+
+  /// A Tatoeba example as the Explanation language shows it: no English translation in Japanese mode.
+  private static func example(_ example: Explanation.Example?, in language: ExplanationLanguage)
+    -> Explanation.Example?
+  {
+    guard var example else { return nil }
+    if language == .japanese { example.en = "" }
+    return example
   }
 
   // MARK: Anki
@@ -598,7 +626,7 @@ final class PanelModel {
   func addToAnki() {
     guard let draft, canAdd else { return }
     add = .adding
-    let fields = AnkiNote.fields(for: draft, directions: directions)
+    let fields = AnkiNote.fields(for: draft, directions: directions, language: language)
     let cards = (directions.jpToEn ? 1 : 0) + (directions.enToJp ? 1 : 0)
     Task {
       var failure: (any Error)?

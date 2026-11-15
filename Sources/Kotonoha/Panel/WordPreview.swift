@@ -19,6 +19,10 @@ struct WordPreview: View {
               word: content.candidate.word, reading: content.candidate.reading,
               level: entry.formalityLevel)
             meanings
+            if content.definition?.isEnglishFallback == true {
+              Text(tr("English meaning: no Japanese definition for this word."))
+                .font(.caption).foregroundStyle(.secondary)
+            }
             if let other = content.otherReadings.first {
               Text(tr("Also read %@ — open to choose", other))
                 .font(.caption).foregroundStyle(.secondary)
@@ -59,7 +63,9 @@ struct WordPreview: View {
 
   @ViewBuilder private func exampleView(_ example: Explanation.Example) -> some View {
     BoldExampleText(example.ja).textSelection(.enabled)
-    if model.showsTranslation {
+    if example.en.isEmpty {
+      EmptyView()
+    } else if model.showsTranslation {
       Text(example.en).font(.callout).foregroundStyle(.secondary)
     } else {
       ShowTranslationButton(model: model)

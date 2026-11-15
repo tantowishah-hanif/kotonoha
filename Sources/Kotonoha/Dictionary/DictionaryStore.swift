@@ -56,6 +56,21 @@ final class DictionaryStore: @unchecked Sendable {
     }
   }
 
+  /// The entry's definitions in `language` (a `definitions` language code such as "ja"). Empty when it has
+  /// none, or when the file predates the table (built before Japanese definitions were added).
+  func definitionSenses(entryID: Int, language: String) -> [String] {
+    let sql = "SELECT senses FROM definitions WHERE entry_id = ? AND lang = ?"
+    let json = query(sql, String(entryID), language) { statement in
+      sqlite3_column_text(statement, 0).map { Data(cString: $0) }
+    }.first
+    return json.flatMap { try? JSONDecoder().decode([String].self, from: $0) } ?? []
+  }
+
+  /// Whether the file has any definitions in `language` (older files don't).
+  func hasDefinitions(language: String) -> Bool {
+    !query("SELECT 1 FROM definitions WHERE lang = ? LIMIT 1", language) { _ in true }.isEmpty
+  }
+
   /// JMnedict name type ("surname", "company", …) if `text` is a known name.
   func nameType(of text: String) -> String? {
     query("SELECT type FROM names WHERE text = ?", text) { statement in
@@ -64,7 +79,7 @@ final class DictionaryStore: @unchecked Sendable {
   }
 
   private func query<Row>(
-    _ sql: String, _ argument: String, row: (OpaquePointer) -> Row?
+    _ sql: String, _ arguments: String..., row: (OpaquePointer) -> Row?
   ) -> [Row] {
     lock.lock()
     defer { lock.unlock() }
@@ -73,8 +88,11 @@ final class DictionaryStore: @unchecked Sendable {
       return []
     }
     defer { sqlite3_finalize(statement) }
-    sqlite3_bind_text(
-      statement, 1, argument, -1, unsafeBitCast(-1, to: sqlite3_destructor_type.self))
+    for (index, argument) in arguments.enumerated() {
+      sqlite3_bind_text(
+        statement, Int32(index + 1), argument, -1,
+        unsafeBitCast(-1, to: sqlite3_destructor_type.self))
+    }
     var rows: [Row] = []
     while sqlite3_step(statement) == SQLITE_ROW {
       if let value = row(statement) { rows.append(value) }

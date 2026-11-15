@@ -33,6 +33,8 @@ struct WordExtractor: Sendable {
   ]
 
   let store: DictionaryStore
+  /// The language of each word's one-line meaning in the list.
+  var language: ExplanationLanguage = .english
 
   func extract(_ sentence: String) -> [Candidate] {
     let tokens = Self.tokens(in: sentence)
@@ -55,7 +57,7 @@ struct WordExtractor: Sendable {
         let word = entry.word(matching: form)
         let candidate = Candidate(
           surface: surface, word: word, reading: entry.reading(for: word),
-          meaning: entry.meaning(maxSenses: 1))
+          meaning: Definition(entry: entry, language: language, store: store).summary(maxSenses: 1))
         if seen.insert(candidate.id).inserted { candidates.append(candidate) }
         break
       }

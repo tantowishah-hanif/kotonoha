@@ -64,6 +64,7 @@ final class AppState {
 
   /// Run at launch and whenever Settings change.
   func checkSetup() async {
+    checkDefinitions()
     await refreshAnki()
     await moveLegacyDeck()
     guard settings.aiEnabled else {
@@ -72,6 +73,18 @@ final class AppState {
     }
     await checkClaude()
     await refreshKnownWords(force: false)
+  }
+
+  /// A dictionary built before Japanese definitions existed: Japanese mode would show English meanings.
+  func checkDefinitions() {
+    guard let store else { return }
+    let missing = settings.explanationLanguage.definitionCode.map {
+      !store.hasDefinitions(language: $0)
+    }
+    setup.dictionary =
+      missing == true
+      ? tr("Japanese definitions aren't installed. Run scripts/install.sh --update-dictionary.")
+      : nil
   }
 
   private func checkClaude() async {

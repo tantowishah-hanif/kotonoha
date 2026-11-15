@@ -49,7 +49,7 @@ enum E2E {
       try? FileManager.default.createDirectory(at: output, withIntermediateDirectories: true)
       var results: [String: Any] = [
         "aiEnabled": app.settings.aiEnabled, "deck": app.settings.deck,
-        "explanationLanguage": app.settings.effectiveExplanationLanguage.rawValue,
+        "explanationLanguage": app.settings.explanationLanguage.rawValue,
         "japaneseUI": L10n.isJapanese,
         "launchedAtLogin": LoginItem.launchedAtLogin,
       ]

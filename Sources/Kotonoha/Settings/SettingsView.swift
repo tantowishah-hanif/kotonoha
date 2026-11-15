@@ -118,13 +118,16 @@ struct SettingsView: View {
           Text(tr("Explanation language"))
           Text(
             tr(
-              "Japanese needs AI: the dictionary only has English meanings, so AI writes the Japanese definition."
+              "Japanese: definitions from Japanese Wiktionary on this Mac, examples without translation. With AI on, AI writes a definition only for words it doesn't have."
             )
           )
           .font(.caption).foregroundStyle(.secondary)
         }
       }
-      .disabled(!settings.aiEnabled)
+      .onChange(of: settings.explanationLanguage) { app.checkDefinitions() }
+      if let problem = app.setup.dictionary, settings.explanationLanguage == .japanese {
+        Label(problem, systemImage: "wrench.adjustable").foregroundStyle(.orange).font(.callout)
+      }
       if settings.aiEnabled {
         if let problem = app.setup.claude {
           Label(problem, systemImage: "wrench.adjustable").foregroundStyle(.orange).font(.callout)

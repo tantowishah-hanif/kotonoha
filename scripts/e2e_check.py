@@ -136,12 +136,14 @@ if mode in ("on", "ja"):
 if mode == "ja":
     check(results.get("japaneseUI") is True, "Japanese interface")
     check(results.get("explanationLanguage") == "japanese", "Japanese explanations")
-    ja_meanings = [c for c in found if c.get("exampleSource") == "ai"]
     has_kana = lambda t: any("\u3040" <= ch <= "\u30ff" for ch in t)
+    ja_found = [c for c in found if c.get("meaning")]
     check(
-        sum(1 for c in ja_meanings if has_kana(c.get("meaning", ""))) >= len(ja_meanings) - 1,
-        "meanings are written in Japanese",
+        sum(1 for c in ja_found if has_kana(c.get("meaning", ""))) >= len(ja_found) - 1,
+        f"meanings are in Japanese ({[c.get('meaning', '')[:12] for c in ja_found if not has_kana(c.get('meaning', ''))]})",
     )
+    check(all(not c.get("exampleEn") for c in found), "Japanese mode: examples have no translation")
+    check(all(c.get("hint", "") == "" or has_kana(c["hint"]) for c in found), "Japanese mode: hints are Japanese")
 
 add = results["add"]
 check("added" in add.get("result", ""), f"add flow: {add.get('result')}")
