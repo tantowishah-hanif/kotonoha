@@ -67,8 +67,10 @@ import Testing
           "Ankidrone::1. JLPT Tango N5": .all, "Ankidrone::3. JLPT Tango N3": .started,
           "ログラス": .started,
         ])
+    // A saved choice without Kotonoha's own deck (renamed, or chosen before it existed) still checks it:
+    // otherwise the same word could be added twice.
     settings.checkedDecks = ["ログラス"]
-    #expect(settings.resolvedCheckedDecks(stats) == ["ログラス"])
+    #expect(settings.resolvedCheckedDecks(stats) == ["ログラス", NoteType.deck])
   }
 
   @Test func knownWordsCacheExpiresAndFollowsDeckChoice() throws {

@@ -61,6 +61,8 @@ final class PanelModel {
     var source: ExampleSource
     var progress: Progress
     var task: Task<Void, Never>?
+    /// The dictionary example, shown only if the AI call fails.
+    var fallback: Explanation.Example?
   }
 
   init(app: AppState, origin: Origin = .normal) {
@@ -244,33 +246,31 @@ final class PanelModel {
     entryAI[current.entry.id] = nil
     lookupStart = .now
     fromHistory = false
-    if let tatoeba = Self.example(current.entry.example(for: current.word), in: language) {
-      draft?.example = tatoeba
-      exampleSource = .tatoeba
-    }
     enrich(after: .zero)
   }
 
   /// Starts the i+1 call for the selected entry. It runs in the background: picking another entry doesn't
-  /// stop it. On failure the entry keeps its dictionary example.
+  /// stop it. Until it answers, the example shows progress (not the old or the dictionary example); on
+  /// failure the dictionary example is shown instead.
   private func enrich(after delay: Duration) {
-    guard let current = currentEntry, let base = draft else { return }
+    guard let current = currentEntry, var base = draft else { return }
     let (entry, word, reading) = current
     let id = entry.id
     let knownWords = app.knownWords
     let language = language
     // A Japanese definition from the local dictionary needs no AI; only a word without one asks for it.
     let needsMeaning = language == .japanese && definition?.isLocal != true
+    let fallback = Self.example(entry.example(for: word), in: language)
+    base.example = .init(ja: "", en: "")
     entryAI[id]?.task?.cancel()
-    entryAI[id] = EntryAI(draft: base, source: exampleSource, progress: .idle)
-    if delay == .zero {
-      // Immediate start (⌥Space, Return, Regenerate): show progress right away, not a tick later.
-      guard app.claude != nil else {
-        updateAI(id, .failed(app.setup.claude ?? tr("AI unavailable.")))
-        return
-      }
-      updateAI(id, .running(since: .now))
+    entryAI[id] = EntryAI(draft: base, source: .none, progress: .idle, fallback: fallback)
+    showEntryAI(id)
+    guard app.claude != nil || delay > .zero else {
+      failAI(id, app.setup.claude ?? tr("AI unavailable."))
+      return
     }
+    // Progress shows right away, also while typing settles: the example area is never blank.
+    updateAI(id, .running(since: .now))
     entryAI[id]?.task = Task { [weak self] in
       if delay > .zero {
         try? await Task.sleep(for: delay)
@@ -278,10 +278,9 @@ final class PanelModel {
       }
       guard let self else { return }
       guard let client = app.claude else {
-        updateAI(id, .failed(app.setup.claude ?? tr("AI unavailable.")))
+        failAI(id, app.setup.claude ?? tr("AI unavailable."))
         return
       }
-      if delay > .zero { updateAI(id, .running(since: .now)) }
       let start = ContinuousClock.now
       do {
         for try await enrichment in client.enrich(
@@ -312,15 +311,31 @@ final class PanelModel {
         if savesHistory { app.history.record(item.draft, aiExample: true, language: language) }
         updateAI(id, .done)
       } catch {
-        guard !Task.isCancelled, let item = entryAI[id] else { return }
-        updateAI(id, .failed(Self.aiFailure(error, showingTatoeba: item.source == .tatoeba)))
+        guard !Task.isCancelled, entryAI[id] != nil else { return }
+        failAI(id, userMessage(error))
       }
     }
   }
 
-  private static func aiFailure(_ error: any Error, showingTatoeba: Bool) -> String {
-    let message = userMessage(error)
-    return showingTatoeba ? message + " " + tr("Showing the dictionary example.") : message
+  /// The AI call failed: show the dictionary example in its place (if there is one) and say so.
+  private func failAI(_ id: Int, _ message: String) {
+    guard var item = entryAI[id] else { return }
+    if item.source != .ai, let fallback = item.fallback {
+      item.draft.example = fallback
+      item.source = .tatoeba
+    }
+    entryAI[id] = item
+    showEntryAI(id)
+    let showingTatoeba = item.source == .tatoeba
+    updateAI(
+      id, .failed(showingTatoeba ? message + " " + tr("Showing the dictionary example.") : message))
+  }
+
+  /// Puts an entry's AI state on screen if it is the selected entry.
+  private func showEntryAI(_ id: Int) {
+    guard selectedEntryID == id, let item = entryAI[id] else { return }
+    draft = item.draft
+    exampleSource = item.source
   }
 
   private func updateAI(_ id: Int, _ progress: Progress) {
@@ -399,7 +414,7 @@ final class PanelModel {
         ai = .failed(tr("Not a word: %@", error.reason))
       } catch {
         guard !Task.isCancelled else { return }
-        ai = .failed(Self.aiFailure(error, showingTatoeba: exampleSource == .tatoeba))
+        ai = .failed(userMessage(error))  // Ask AI: a word not in the dictionary has no example to fall back on
       }
     }
   }
@@ -613,6 +628,11 @@ final class PanelModel {
     return false
   }
 
+  /// A new AI example can be asked for: AI on, not already running, and a dictionary word on screen.
+  var canRegenerate: Bool {
+    app.settings.aiEnabled && !isAIRunning && currentEntry != nil && draft != nil
+  }
+
   var canAdd: Bool {
     guard let draft, !draft.dictionaryForm.isEmpty, app.setup.anki == nil, add != .adding,
       directions.jpToEn || directions.enToJp
@@ -638,6 +658,7 @@ final class PanelModel {
       } else {
         add = .added(tr("Added 「%@」 (%d card(s)).", draft.dictionaryForm, cards))
         duplicate = .blocked(deck: app.settings.deck)
+        await app.refreshDeckStats()
       }
     }
   }

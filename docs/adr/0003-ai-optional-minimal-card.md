@@ -1,6 +1,6 @@
 # AI is optional, the card is minimal, examples come from Tatoeba
 
-Kotonoha works fully without AI. By default the card has Word, Reading, Formality level, Meaning (JMdict) and an Example taken from Tatoeba's sentence pairs, so the panel appears instantly and nothing is sent to Claude. Turning AI on replaces the Tatoeba example with an i+1 example built from the user's Known words in Anki, and adds a Hint for EN→JP cards.
+Kotonoha works fully without AI. By default the card has Word, Reading, Formality level, Meaning (JMdict) and an Example taken from Tatoeba's sentence pairs, so the panel appears instantly and nothing is sent to Claude. Turning AI on replaces the Tatoeba example with an i+1 example built from the user's Known words in Anki, and adds a Hint for EN→JP cards. (Since 2026-11-15, with AI on the example area shows progress until the i+1 example arrives, and the Tatoeba example only if the call fails, instead of showing Tatoeba first and swapping.)
 
 The goal was speed. Even with only the explanation fields written by AI, the panel took 3–5 s and the extra fields (Usage, Scenarios, Formality note) made the card heavier than needed for review.
 

@@ -150,6 +150,12 @@ final class AppState {
     }
   }
 
+  /// Re-reads the decks' card counts (after an Add, so Settings shows the new card).
+  func refreshDeckStats() async {
+    guard setup.anki == nil, let stats = try? await anki.deckStats() else { return }
+    deckStats = stats
+  }
+
   /// Loads the Known words from the disk cache, or rebuilds them from Anki when stale or `force`d.
   func refreshKnownWords(force: Bool) async {
     let modes = settings.resolvedKnownWordModes(deckStats)

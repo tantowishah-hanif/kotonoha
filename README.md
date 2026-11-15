@@ -113,7 +113,7 @@ Press **⌘,** to open Settings, go to the **AI** section and turn on **Use AI f
 ### Everyday use
 
 1. Select a Japanese word in any app and press ⌘C.
-2. Press **⌥Space**. The panel shows the dictionary result and an example right away. You can also type or paste in the panel's search field: it looks up as you type, grows to 3 lines for long sentences (then scrolls), and Shift-Return adds a line break. With AI on, an i+1 example replaces it within a couple of seconds; the tag says which one you're seeing.
+2. Press **⌥Space**. The panel shows the dictionary result and an example right away. You can also type or paste in the panel's search field: it looks up as you type, grows to 3 lines for long sentences (then scrolls), and Shift-Return adds a line break. With AI on, the example area shows progress until the i+1 example arrives (usually within a few seconds); if AI fails, the dictionary example is shown instead. The tag says which one you're seeing, and **Regenerate** asks for a new one.
 3. If the word has several entries (`生物`: せいぶつ / なまもの), pick the one you mean.
 4. Choose **JP→EN** (default) and/or **EN→JP**, then click **Add to Anki** (⌘Return). Esc closes the panel.
 5. A sentence or phrase shows its English translation (made on this Mac) and the dictionary words in it. Click a word to read its meanings and example in the Word preview below the list, without opening anything (or press Tab, then ↑/↓). To open a word in its own panel (to add it to Anki), click its ↗ or **Open in panel**, or press Return.
@@ -124,8 +124,8 @@ Press **⌘,** to open Settings, go to the **AI** section and turn on **Use AI f
 |---|---|
 | ⌥Space | Open the panel with the copied word (works even when the dictionary icon is hidden under the notch) |
 | ⌘Return | Add to Anki |
-| ⌘Y | History: every word you looked up; reopen, delete, clear |
-| ⌘L | Library: search, edit, add the EN→JP card, delete |
+| ⌘Y | History: every word you looked up; reopen, delete, clear (also in the menu bar menu) |
+| ⌘L | Library: search, edit, add the EN→JP card, delete (also in the menu bar menu) |
 | ⌘, | Settings: app language, hide example translations (⌘T reveals), AI on/off, explanation language, history, which decks to check for duplicates, which count as known words, the word field per note type |
 
 Cards go to the `Japanese::Kotonoha` deck with the `Kotoba (JP⇄EN)` note type, which Kotonoha creates (or updates) on launch. To use another deck, open Settings → Kotonoha deck, pick a group and a name, and click Move: Kotonoha's own cards move there (with their review history); other cards and decks are never changed, and the old deck is removed only if Kotonoha created it and it's left empty. The card shows Word, Reading, politeness level, Meaning, and the Example with its translation behind "Show translation".

@@ -185,15 +185,30 @@ enum E2E {
   }
 
   private static func addFlow(_ app: AppDelegate, output: URL) async -> [String: Any] {
+    // A saved Checked-decks choice without Kotonoha's own deck (renamed, or chosen before it existed): the
+    // duplicate check must still look there.
+    let previousChecked = app.settings.checkedDecks
+    app.settings.checkedDecks = (previousChecked ?? []).filter { $0 != app.settings.deck }
+    defer { app.settings.checkedDecks = previousChecked }  // E2E shares the app's real defaults domain
+    let deckTotal = { app.state.deckStats.first { $0.name == app.settings.deck }?.total ?? 0 }
     for word in addCandidates {
       app.showPanel(text: word)
       await settle(front(app).model)
       guard front(app).model.duplicate == .none, front(app).model.canAdd else { continue }
+      let totalBefore = deckTotal()
       front(app).model.addToAnki()
       _ = await waitUntil(timeout: 10) {
         front(app).model.add != .adding && front(app).model.add != .idle
       }
       let added = front(app).model.add
+      _ = await waitUntil(timeout: 5) { deckTotal() > totalBefore }
+      let totalAfter = deckTotal()
+      // Switching to another entry and back re-runs the duplicate check: it must stay blocked.
+      let addedModel = front(app).model
+      if let id = addedModel.selectedEntryID { addedModel.select(entryID: id) }
+      await settle(addedModel)
+      let duplicateAfterReselect = "\(addedModel.duplicate)"
+      let canAddAfterReselect = addedModel.canAdd
       snapshot(front(app).window, to: output.appending(path: "add-done.png"))
       app.showPanel(text: word)
       await settle(front(app).model)
@@ -201,6 +216,9 @@ enum E2E {
       return [
         "word": word, "result": "\(added)", "duplicateAfterwards": "\(front(app).model.duplicate)",
         "canAddAfterwards": front(app).model.canAdd,
+        "duplicateAfterReselect": duplicateAfterReselect,
+        "canAddAfterReselect": canAddAfterReselect,
+        "deckCardsBefore": totalBefore, "deckCardsAfter": totalAfter,
       ]
     }
     return ["word": NSNull(), "result": "no candidate was free to add (setup: \(app.state.setup))"]

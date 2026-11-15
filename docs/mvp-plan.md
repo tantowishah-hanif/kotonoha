@@ -52,7 +52,7 @@ Claude receives only the Word and its dictionary entry (Reading, part of speech,
   - The model must wrap the Word as it appears in the sentence in exactly one `<b>…</b>`; a wrong bold is re-marked or rejected in code.
 
 ## Deck-aware duplicate check
-- **Checked decks** are chosen in Settings. Default: every deck with at least one started card, plus Kotonoha's own deck. Unstarted decks (Ankidrone N5, N4, N1) are excluded, so a word that exists only there can still be added.
+- **Checked decks** are chosen in Settings. Default: every deck with at least one started card. Kotonoha's own deck is always checked, even when a saved choice predates it (renamed from `Japanese::Kotoba`), so a word is never added twice. Unstarted decks (Ankidrone N5, N4, N1) are excluded, so a word that exists only there can still be added.
 - Within a checked deck, **every card counts**, including new ones.
 - A match shows "Already in <deck>" and **blocks** Add.
 - **Word field per note type** is auto-detected (a field named like `VocabKanji`, `Word`, `Expression`, `Vocab`), with an override in Settings. Both the duplicate check and the Known words use it.
@@ -121,16 +121,16 @@ The MVP is built and verified by the unit suite (112 tests), live tests and `scr
 | Ask AI (word not in JMdict, Opus 5.5) | 5–11 s |
 | JMdict coverage of the user's ログラス deck | 97% of words; 67% have a Tatoeba example |
 
-Why the i+1 tail exceeds 3 s: Haiku 5.5 sometimes decides to think (~500 tokens) before writing. Claude Code exposes no reliable way to switch that off; `alwaysThinkingEnabled: false` plus `MAX_THINKING_TOKENS=0` cut it from most calls but not all. The panel shows the Tatoeba example instantly, so the wait is never blank.
+Why the i+1 tail exceeds 3 s: Haiku 5.5 sometimes decides to think (~500 tokens) before writing. Claude Code exposes no reliable way to switch that off; `alwaysThinkingEnabled: false` plus `MAX_THINKING_TOKENS=0` cut it from most calls but not all. While it waits, the example area shows progress with the elapsed seconds; the Tatoeba example appears only if the AI call fails.
 
 Also found and fixed during testing: `.fullSizeContentView` on the self-sizing panel crashed the app with a layout loop; on a full menu bar the status item landed under the MacBook notch, so the app now starts the icon 260 pt from the right edge (undocumented `NSStatusItem Preferred Position <autosave name>` default; ⌘-dragging it overwrites that).
 
 ## Verification
 1. `scripts/install.sh` → app in `~/Applications`, dictionary downloaded, panel opens; the footer lists any missing setup (dictionary, Claude Code or its login when AI is on, Anki/AnkiConnect)
 2. Anki open → the `Japanese::Kotonoha` deck and the `Kotoba (JP⇄EN)` note type appear
-3. Copy `稟議` → ⌥Space → dictionary fields and Tatoeba example at once; with AI on, the i+1 example replaces it within ~3 s
+3. Copy `稟議` → ⌥Space → dictionary fields at once, with the Tatoeba example (AI off) or progress until the i+1 example (AI on, ~3 s; Tatoeba if AI fails)
 4. Add with both directions → Anki shows **1 note, 2 cards**; only JP→EN → 1 card
-5. `稟議` again → "Already in <deck>", Add blocked
+5. `稟議` again, or another entry and back → "Already in <deck>", Add blocked
 6. Copy `approval` → "Japanese words only"; nothing is ever sent for a sentence
 7. `検討させていただきます` → Word `検討`; `伺いました` → `伺う`
 8. `生物` → two entries; after adding せいぶつ, なまもの shows the other-reading hint

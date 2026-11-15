@@ -80,8 +80,6 @@ enum L10n {
     "Entry": "項目",
     "Example": "例文",
     "Explanation language": "説明の言語",
-    "Done on this Mac. The sentence isn't sent to AI or saved.":
-      "この Mac 内で処理しました。文は AI に送られず、保存もされません。",
     "Translating on this Mac…": "この Mac で翻訳中…",
     "Waiting for Japanese and English to finish downloading…": "日本語と英語のダウンロード完了を待っています…",
     "To translate on this Mac, download Japanese and English once in System Settings → Language & Region → Translation Languages.":
@@ -143,6 +141,7 @@ enum L10n {
     "New": "新出",
     "Not in dictionary": "辞書にない",
     "Not in the dictionary": "辞書にありません",
+    "Ask AI for a new example": "AI に新しい例文を依頼",
     "English meaning: no Japanese definition for this word.": "英語の意味です（この語には日本語の定義がありません）。",
     "Japanese definitions aren't installed. Run scripts/install.sh --update-dictionary.":
       "日本語の定義がインストールされていません。scripts/install.sh --update-dictionary を実行してください。",
@@ -194,7 +193,6 @@ enum L10n {
     "Words you look up (never sentences) are kept on this Mac, so reopening one is instant and needs no AI call. Words opened from an extracted sentence aren't kept.":
       "調べた単語（文は含みません）をこの Mac に保存するので、再表示がすぐで AI への問い合わせも不要です。文から抽出して開いた単語は保存されません。",
     "Words you look up appear here.": "調べた単語がここに表示されます。",
-    "AI is writing an example…": "AI が例文を作成中…",
     "Your Anki cards aren't affected.": "Anki のカードには影響しません。",
     "⌥Space is already used by another app, so Kotonoha's hotkey is off.":
       "⌥Space は他のアプリで使用中のため、Kotonoha のショートカットはオフです。",
@@ -222,9 +220,7 @@ enum L10n {
     "Hide example translations": "例文の訳を隠す",
     "Try reading the example first; click “Show translation” (⌘T) to see it.":
       "まず例文を読んでみて、「訳を表示」（⌘T）で確認できます。",
-    "「%@」 isn't one dictionary word. Words in it:": "「%@」は一語の辞書項目ではありません。含まれる単語：",
     "Ask AI about 「%@」": "「%@」について AI に聞く",
-    "Only single words go to AI. Open the words above instead.": "AI に送れるのは単語のみです。上の単語を開いてください。",
     "Casual": "カジュアル",
     "Neutral": "中立",
     "Polite": "丁寧",
