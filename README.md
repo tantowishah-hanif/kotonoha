@@ -5,7 +5,7 @@ A macOS menu bar app for learning work Japanese. Copy a word anywhere, press **�
 - **Instant and offline by default.** Word, Reading, Meaning and politeness level come from JMdict, and the example sentence from Tatoeba, all stored on your Mac. Measured: under 3 ms per lookup.
 - **Optional AI (off by default).** Turn it on in Settings and Claude, through your own Claude Code login, writes an **i+1 example** using only words you already study in Anki, plus a hint for EN→JP cards. Measured: about 1.5–2 s per example (median 1.8 s; occasionally around 4 s). You don't need an API key.
 - **No duplicates.** Before adding, Kotonoha checks the Anki decks you choose, new cards included.
-- **Sentences too.** Copy a sentence and Kotonoha lists its words (found on your Mac; the sentence is never sent or saved). Hover a word to read its meaning and example right there; each word is tagged New, Known or already in Anki.
+- **Sentences too.** Copy a sentence and Kotonoha lists its words (found on your Mac; the sentence is never sent or saved). Click a word to read its meaning and example right there; each word is tagged New, Known or already in Anki.
 - **History.** Every word you look up is kept on your Mac, so reopening one is instant with no Claude call (switch off in Settings).
 - **English or Japanese.** The interface follows your Mac's language, and with AI on, explanations can be in Japanese (日本語で説明).
 - **Only the word leaves your Mac, and only with AI on.** Sentences are blocked before anything is looked up. Claude receives only the Word and its dictionary entry. Words that aren't in the dictionary, such as client or project names, are never sent without a click.
@@ -116,7 +116,7 @@ Press **⌘,** to open Settings, go to the **AI** section and turn on **Use AI f
 2. Press **⌥Space**. The panel shows the dictionary result and an example right away. You can also type or paste in the panel's search field: it looks up as you type, grows to 3 lines for long sentences (then scrolls), and Shift-Return adds a line break. With AI on, an i+1 example replaces it within a couple of seconds; the tag says which one you're seeing.
 3. If the word has several entries (`生物`: せいぶつ / なまもの), pick the one you mean.
 4. Choose **JP→EN** (default) and/or **EN→JP**, then click **Add to Anki** (⌘Return). Esc closes the panel.
-5. A sentence or phrase shows its English translation (made on this Mac) and the dictionary words in it. Hover a word to read its meanings and example in the Word preview below the list, without opening anything (or press Tab, then ↑/↓). To open a word in its own panel (to add it to Anki), click its ↗ or **Open in panel**, or press Return.
+5. A sentence or phrase shows its English translation (made on this Mac) and the dictionary words in it. Click a word to read its meanings and example in the Word preview below the list, without opening anything (or press Tab, then ↑/↓). To open a word in its own panel (to add it to Anki), click its ↗ or **Open in panel**, or press Return.
 6. Kotonoha opens at login (turned on at first launch; switch it off in Settings → General → Open at login). At login it stays in the menu bar without opening a panel.
 7. Each new word opens a new panel on top of the last one, so earlier explanations stay readable (up to 5; the same word brings its panel back). "Close All Panels" is in the menu bar menu (dictionary icon).
 

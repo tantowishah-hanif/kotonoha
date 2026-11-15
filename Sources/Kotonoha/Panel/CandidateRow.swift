@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// One word of an extracted sentence: its Reading and Meaning, and whether it's new. Hovering shows it in
-/// the Word preview; ↗ opens it in a panel.
+/// One word of an extracted sentence: its Reading and Meaning, and whether it's new. Clicking shows it in
+/// the Word preview (hovering only reveals ↗); ↗ opens it in a panel.
 struct CandidateRow: View {
   let model: PanelModel
   let candidate: WordExtractor.Candidate
@@ -35,9 +35,10 @@ struct CandidateRow: View {
       isPreviewed ? Color.accentColor.opacity(0.15) : .clear, in: RoundedRectangle(cornerRadius: 5)
     )
     .contentShape(Rectangle())
-    .onHover { hovering in
-      isHovered = hovering
-      if hovering { model.preview(candidate) }
+    .onHover { isHovered = $0 }
+    .onTapGesture {
+      model.preview(candidate)
+      _ = model.focusWordList()  // so ↑/↓ carry on from the clicked word
     }
   }
 
