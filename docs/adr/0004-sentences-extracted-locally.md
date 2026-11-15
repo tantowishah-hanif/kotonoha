@@ -8,6 +8,7 @@ This keeps the original privacy boundary (work sentences stay on the machine) wh
 
 - Extraction quality depends on macOS tokenization and a stop list (particles, auxiliaries, する/こと…, lone kanji). Measured on work sentences: 3–16 ms, clean word lists. Some grammar words may still slip through and can be unticked.
 - Words already in a Checked deck or among the Known words are unticked by default.
-- Text over 300 characters isn't extracted (blocked as too long).
+- Text over 300 characters isn't extracted; the panel says it's too long. Chat emoji codes that Slack copies as text (`:big_kansha:`) are removed from copied text first, so they don't count.
+- A katakana run that JMdict doesn't have as a whole (デモテナント, ログラス) is listed whole as "Not in dictionary", never split into the dictionary words inside it (デモ+テナント, ログ+ラス), because a dictionary can't tell a compound from a name. It is never preselected; opening it shows "not found", and it reaches Claude only through "Ask AI anyway".
 - A short phrase that isn't one dictionary word follows the same rule (2026-11-15): if its words are joined by hiragana it is a sentence and is never sent to AI whole, even with "Ask AI"; only a single word (or a kanji/katakana compound) can be asked about.
 - The sentence is also translated on the Mac, never by AI (2026-11-15, [ADR 0006](0006-sentences-translated-on-device.md)).

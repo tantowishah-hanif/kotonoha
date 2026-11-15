@@ -34,6 +34,11 @@ enum E2E {
     Case(name: "work-handle", text: "対応"),
     Case(name: "work-roger", text: "了解"),
     Case(name: "single-kanji", text: "野"),  // の, not inside 野球
+    Case(name: "katakana-compound", text: "削除対象デモテナントの担当者を確認します"),  // デモ+テナント, not in JMdict
+    Case(
+      name: "slack-emoji",
+      text: ":zyuuyou:リマインド:zyuuyou:\n"
+        + String(repeating: "お客様のご要望を確認しました。:big_kansha::dogeza_neko1:\n", count: 9)),
   ]
 
   /// Rare words, so at least one isn't in the user's decks; the first not already in Anki is added.
@@ -479,6 +484,9 @@ enum E2E {
     if case .found(_, let entries) = model.lookup { result["entries"] = entries.count }
     if case .sentence(let candidates, _) = model.lookup {
       result["candidates"] = candidates.map(\.word)
+      result["unknownWords"] = candidates.filter { !$0.inDictionary }.map(\.word)
+      result["selected"] = model.wordsToOpen
+      result["shownText"] = model.copiedText
       result["translation"] = "\(model.sentenceTranslation)"
     }
     result["fromHistory"] = model.fromHistory
