@@ -66,7 +66,18 @@ func eventually(timeout: Duration = .seconds(2), _ condition: @MainActor () -> B
 /// (a real AnkiConnect would otherwise get Kotonoha's deck created by any test that refreshes Anki).
 @MainActor
 func testSettings() -> AppSettings {
-  let defaults = UserDefaults(suiteName: "kb-test-\(UUID())")!
+  let defaults = testDefaults()
   defaults.set("http://127.0.0.1:9", forKey: "AnkiConnectURL")
   return AppSettings(defaults: defaults)
+}
+
+/// A throwaway defaults domain in the temporary directory. A plain suite name would leave a plist in
+/// ~/Library/Preferences for every test (removePersistentDomain empties it but keeps the file); a suite
+/// named by an absolute path is stored at that path instead.
+func testDefaults() -> UserDefaults {
+  let path = FileManager.default.temporaryDirectory.appending(path: "kb-test-\(UUID())").path
+  guard let defaults = UserDefaults(suiteName: path) else {
+    preconditionFailure("UserDefaults rejected the suite \(path)")
+  }
+  return defaults
 }

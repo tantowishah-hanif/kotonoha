@@ -171,8 +171,10 @@ private let aiExplanation = Explanation(
   @Test func selectionIsLimited() throws {
     let m = PanelModel(app: try makeApp())
     m.open(with: "稟議の確認が必要です。")
-    for id in m.selectedCandidates { _ = id }
-    guard case .sentence(let candidates, _) = m.lookup else { return }
+    guard case .sentence(let candidates, _) = m.lookup else {
+      Issue.record("expected the sentence's words, got \(m.lookup)")
+      return
+    }
     m.selectedCandidates = Set(["a", "b", "c", "d", "e"])
     m.toggle(candidates[0])
     #expect(m.selectedCandidates.count == PanelModel.maxWordsToOpen)  // full: no sixth
@@ -228,7 +230,7 @@ private let aiExplanation = Explanation(
 @MainActor
 @Suite struct HideTranslationTests {
   @Test func offByDefaultAndPersisted() {
-    let defaults = UserDefaults(suiteName: "kb-test-\(UUID())")!
+    let defaults = testDefaults()
     #expect(AppSettings(defaults: defaults).hideTranslation == false)
     AppSettings(defaults: defaults).hideTranslation = true
     #expect(AppSettings(defaults: defaults).hideTranslation == true)
@@ -285,7 +287,7 @@ private let aiExplanation = Explanation(
 
   @Test func savedAskAIResultWinsOverBreakingUp() throws {
     let m = try model(ai: true)
-    var saved = Explanation(
+    let saved = Explanation(
       isWord: true, reason: "", dictionaryForm: "未学習", reading: "みがくしゅう",
       meaningEn: "not yet learned",
       hint: "", usage: "", scenarios: [],
@@ -295,7 +297,6 @@ private let aiExplanation = Explanation(
     m.open(with: "未学習")
     #expect(m.lookup == .notFound(word: "未学習"))
     #expect(m.draft?.meaningEn == "not yet learned")
-    saved.reading = ""
   }
 
   @Test func aSentenceLikePhraseIsNeverSentToAIWhole() throws {
@@ -574,7 +575,7 @@ private actor RecordingTranslator: SentenceTranslator {
 
 @Suite struct LegacyMigrationTests {
   @Test func settingsCarryOverWithoutOverwritingOrTheLoginFlag() throws {
-    let defaults = try #require(UserDefaults(suiteName: "kb-test-\(UUID())"))
+    let defaults = testDefaults()
     defaults.set(false, forKey: "keepHistory")
     LegacyMigration.copySettings(
       from: [
@@ -607,7 +608,7 @@ private actor RecordingTranslator: SentenceTranslator {
   }
 
   @Test func runsOnlyOnce() throws {
-    let defaults = try #require(UserDefaults(suiteName: "kb-test-\(UUID())"))
+    let defaults = testDefaults()
     let root = FileManager.default.temporaryDirectory.appending(path: "kb-mig-\(UUID())")
     LegacyMigration.run(defaults: defaults, support: root)
     #expect(defaults.bool(forKey: LegacyMigration.doneKey))

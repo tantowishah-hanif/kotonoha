@@ -5,7 +5,9 @@ import Testing
 
 /// Real dictionary file, real Anki (read-only) and real Claude Code.
 /// Run with: KOTONOHA_LIVE=1 scripts/test.sh --filter Live
-@Suite(.enabled(if: ProcessInfo.processInfo.environment["KOTONOHA_LIVE"] == "1"), .serialized)
+@Suite(
+  .enabled(if: ProcessInfo.processInfo.environment["KOTONOHA_LIVE"] == "1"), .serialized,
+  .timeLimit(.minutes(3)))
 struct LiveTests {
   private static let words = ["検討させていただきます", "伺いました", "確認いたします", "共有", "稟議", "生物", "対応"]
 
@@ -26,14 +28,13 @@ struct LiveTests {
     #expect(slowest < .milliseconds(100))
   }
 
-  /// Apple's on-device translation; skipped (with a note) until Japanese → English is downloaded.
-  @Test func sentenceTranslatesOnThisMac() async throws {
+  /// Apple's on-device translation; reported as skipped until Japanese → English is downloaded.
+  @Test(
+    .enabled("Japanese → English is downloaded") {
+      await Translators.system.status() == .installed
+    })
+  func sentenceTranslatesOnThisMac() async throws {
     let translator = Translators.system
-    let status = await translator.status()
-    guard status == .installed else {
-      print("LIVE translation skipped: Japanese → English is \(status)")
-      return
-    }
     for sentence in ["ログラスで成長させたい能力", "お客様のご要望を確認したうえで、対応方針を検討させていただきます。"] {
       let start = ContinuousClock.now
       let english = try await translator.translate(sentence)
@@ -68,7 +69,10 @@ struct LiveTests {
     let known = Set(KnownWordsCache.load()?.words ?? [])
     var times: [Double] = []
     for word in ["検討", "共有", "確認", "了解"] {
-      guard case .found(_, let entries) = WordLookup(store: store).lookUp(word) else { continue }
+      guard case .found(_, let entries) = WordLookup(store: store).lookUp(word) else {
+        Issue.record("\(word) not found in the dictionary")
+        continue
+      }
       let start = Date()
       var exampleAt: Double?
       var last = ExplanationPrompt.enrichment(fromStreamedText: "")
@@ -87,6 +91,7 @@ struct LiveTests {
       #expect(!last.hint.isEmpty)
     }
     let sorted = times.sorted()
+    try #require(sorted.isEmpty == false)
     print(
       "LIVE i+1 example times (known words: \(known.count)): median \(sorted[sorted.count / 2])s, max \(sorted.last ?? 0)s"
     )

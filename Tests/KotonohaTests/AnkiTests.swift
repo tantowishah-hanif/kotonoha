@@ -55,7 +55,7 @@ import Testing
       let regex = try NSRegularExpression(pattern: pattern, options: .dotMatchesLineSeparators)
       let match = try #require(
         regex.firstMatch(in: html, range: NSRange(html.startIndex..., in: html)))
-      return String(html[Range(match.range(at: 1), in: html)!]).trimmingCharacters(
+      return String(html[try #require(Range(match.range(at: 1), in: html))]).trimmingCharacters(
         in: .whitespacesAndNewlines)
     }
     func template(_ id: String) throws -> String {
