@@ -7,57 +7,43 @@ import Testing
 /// Switching between a word's entries (の: 乃, 野…) must not restart or drop their AI examples.
 @MainActor
 @Suite struct EntrySwitchTests {
-  /// A stand-in `claude` that logs each call, waits, then answers (or fails).
-  private func fakeClaude(fails: Bool = false) throws -> (ClaudeCodeClient, URL) {
-    let dir = FileManager.default.temporaryDirectory.appending(path: "kb-fake-\(UUID())")
-    try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-    let log = dir.appending(path: "calls.log")
-    let answer =
-      fails
-      ? #"{"type":"result","is_error":true,"result":"boom"}"#
-      : #"{"type":"result","is_error":false,"result":"EXAMPLE: <b>生物</b>を見た。\nTRANSLATION: I saw it.\nHINT: h"}"#
-    let script = dir.appending(path: "claude")
-    try """
-    #!/bin/sh
-    echo call >> '\(log.path)'
-    sleep 0.6
-    printf '%s\\n' '\(answer)'
-    """.write(to: script, atomically: true, encoding: .utf8)
-    try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: script.path)
-    return (ClaudeCodeClient(executable: script), log)
+  private static let good = "EXAMPLE: <b>生物</b>を見た。\nTRANSLATION: I saw it.\nHINT: h"
+  /// Puts 見た, not the word, in bold: rejected.
+  private static let bad = "EXAMPLE: 授業を<b>見た</b>。\nTRANSLATION: I saw the class.\nHINT: h"
+
+  /// A stand-in `claude` that waits, then answers (or fails).
+  private func fakeClaude(fails: Bool = false) throws -> (ClaudeCodeClient, FakeClaude) {
+    let fake = try FakeClaude(
+      "sleep 0.6\n"
+        + (fails ? FakeClaude.result("boom", isError: true) : FakeClaude.result(Self.good)))
+    return (fake.client, fake)
   }
 
-  /// A stand-in `claude` whose first answer doesn't contain the word (rejected) and later answers do.
-  private func fakeClaudeRejectedFirst() throws -> (ClaudeCodeClient, URL) {
-    let dir = FileManager.default.temporaryDirectory.appending(path: "kb-fake-\(UUID())")
-    try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-    let log = dir.appending(path: "calls.log")
-    let bad =
-      #"{"type":"result","is_error":false,"result":"EXAMPLE: 授業を<b>見た</b>。\nTRANSLATION: I saw the class.\nHINT: h"}"#
-    let good =
-      #"{"type":"result","is_error":false,"result":"EXAMPLE: <b>生物</b>を見た。\nTRANSLATION: I saw it.\nHINT: h"}"#
-    let script = dir.appending(path: "claude")
-    try """
-    #!/bin/sh
-    echo call >> '\(log.path)'
-    if [ "$(wc -l < '\(log.path)')" -le 1 ]; then printf '%s\\n' '\(bad)'; else printf '%s\\n' '\(good)'; fi
-    """.write(to: script, atomically: true, encoding: .utf8)
-    try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: script.path)
-    return (ClaudeCodeClient(executable: script), log)
+  /// A stand-in `claude` whose first answer doesn't contain the word (rejected) and later answers do. The
+  /// rejected sentence streams first and the rest of that call takes 20 s more.
+  private func fakeClaudeRejectedFirst() throws -> (ClaudeCodeClient, FakeClaude) {
+    let fake = try FakeClaude(
+      """
+      if [ "$(wc -l < "$(dirname "$0")/calls.log")" -le 1 ]; then
+        \(FakeClaude.delta("EXAMPLE: 授業を<b>見た</b>。\n"))
+        sleep 20
+        \(FakeClaude.result(Self.bad))
+      else
+        \(FakeClaude.result(Self.good))
+      fi
+      """)
+    return (fake.client, fake)
   }
 
   @Test func aRejectedSentenceIsAskedOnceMore() async throws {
-    let (client, log) = try fakeClaudeRejectedFirst()
+    let (client, fake) = try fakeClaudeRejectedFirst()
     let m = try model(client)
     m.open(with: "生物")
-    #expect(await eventually(timeout: .seconds(5)) { m.ai == .done })
+    // Asked again as soon as the rejected sentence is complete, not after the rest of that call (20 s).
+    #expect(await eventually(timeout: .seconds(10)) { m.ai == .done })
     #expect(m.exampleSource == .ai)
     #expect(m.draft?.example.ja == "<b>生物</b>を見た。")
-    #expect(calls(log) == 2)
-  }
-
-  private func calls(_ log: URL) -> Int {
-    ((try? String(contentsOf: log, encoding: .utf8)) ?? "").split(separator: "\n").count
+    #expect(fake.calls == 2)
   }
 
   private func model(_ client: ClaudeCodeClient) throws -> PanelModel {
@@ -89,7 +75,7 @@ import Testing
   }
 
   @Test func switchingEntriesKeepsEachCallRunning() async throws {
-    let (client, log) = try fakeClaude()
+    let (client, fake) = try fakeClaude()
     let m = try model(client)
     m.open(with: "生物")
     let ids = try entryIDs(m)
@@ -110,11 +96,11 @@ import Testing
     #expect(m.draft?.reading != nil)
     m.select(entryID: first)  // back again: shown from this panel, no new call
     #expect(m.ai == .done && m.exampleSource == .ai)
-    #expect(calls(log) == 2)
+    #expect(fake.calls == 2)
   }
 
   @Test func regenerateShowsProgressNotTheOldExample() async throws {
-    let (client, log) = try fakeClaude()
+    let (client, fake) = try fakeClaude()
     let m = try model(client)
     m.open(with: "生物")
     #expect(await eventually(timeout: .seconds(5)) { m.ai == .done })
@@ -126,7 +112,7 @@ import Testing
     #expect(m.canRegenerate == false)
     #expect(await eventually(timeout: .seconds(5)) { m.ai == .done })
     #expect(m.draft?.example.ja == "<b>生物</b>を見た。")
-    #expect(calls(log) == 2)
+    #expect(fake.calls == 2)
   }
 
   @Test func aFailedRegenerateKeepsTheAIExampleThatWasShown() async throws {
@@ -146,7 +132,7 @@ import Testing
   }
 
   @Test func aFailedCallFallsBackToTheDictionaryExample() async throws {
-    let (client, log) = try fakeClaude(fails: true)
+    let (client, fake) = try fakeClaude(fails: true)
     let m = try model(client)
     m.open(with: "生物")
     let first = try #require(m.selectedEntryID)
@@ -163,6 +149,6 @@ import Testing
     m.select(entryID: first)  // the failure is kept; Regenerate retries, switching doesn't
     #expect(m.exampleSource == .tatoeba)
     try await Task.sleep(for: .milliseconds(100))
-    #expect(calls(log) == 2)
+    #expect(fake.calls == 2)
   }
 }

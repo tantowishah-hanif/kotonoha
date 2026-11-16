@@ -80,10 +80,14 @@ struct ClaudeCodeClient: Sendable {
                 continuation.yield(
                   ExplanationPrompt.enrichment(fromStreamedText: fullText, complete: true))
               }
+              // The answer is complete; the CLI takes another 0.25–1.8 s to exit (onTermination stops it).
+              continuation.finish()
+              return
             case .other:
               continue
             }
           }
+          // Only reached without a result line (crash, logged out): the exit status explains why.
           try Self.check(await process.exit())
           continuation.finish()
         } catch {
@@ -177,8 +181,25 @@ struct ClaudeCodeClient: Sendable {
     return result
   }
 
+  /// Returns at the result line rather than at exit, which comes 0.25–1.8 s later.
   private func call(_ arguments: [String]) async throws -> [String: Any] {
-    try Self.result(from: try await Self.run(executable, arguments, timeout: .seconds(120)))
+    let process = ChildProcess(executable: executable, arguments: arguments)
+    return try await withTaskCancellationHandler {
+      defer { process.terminate() }
+      for try await line in try process.lines() {
+        let data = Data(line.utf8)
+        guard let object = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any],
+          object["type"] as? String == "result"
+        else { continue }
+        return try Self.result(from: data)
+      }
+      try Task.checkCancellation()
+      let exit = await process.exit()
+      try Self.check(exit, evenOnSuccess: true)
+      throw Failure.malformedResponse  // exited cleanly without a result
+    } onCancel: {
+      process.terminate()
+    }
   }
 
   /// Runs a short command to the end; cancelling the calling task terminates it.
