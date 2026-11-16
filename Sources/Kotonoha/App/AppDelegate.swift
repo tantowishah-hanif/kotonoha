@@ -73,6 +73,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
       E2E.run(app: self, output: URL(filePath: output))
       return
     }
+    SingleInstance.quitOlderCopies()
     registerHotKey()
     LoginItem.enableOnFirstLaunch()
     Task { await state.checkSetup() }
