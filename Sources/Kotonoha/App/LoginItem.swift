@@ -15,8 +15,22 @@ enum LoginItem {
 
   nonisolated static let configuredKey = "loginItemConfigured"
 
+  /// Only an installed copy touches the login item: macOS points it at whichever copy last asked for its status,
+  /// so an E2E run or the build folder's copy would make the next login start that copy.
+  nonisolated static func isInstalledCopy(isE2E: Bool, bundlePath: String) -> Bool {
+    !isE2E && bundlePath.hasSuffix(".app") && !bundlePath.contains("/build/")
+      && !bundlePath.contains("/.build/")
+  }
+
+  static var isAvailable: Bool {
+    isInstalledCopy(
+      isE2E: UserDefaults.standard.string(forKey: "E2EOutput") != nil,
+      bundlePath: Bundle.main.bundlePath)
+  }
+
   static var state: State {
-    switch SMAppService.mainApp.status {
+    guard isAvailable else { return .off }
+    return switch SMAppService.mainApp.status {
     case .enabled: .on
     case .requiresApproval: .needsApproval
     default: .off
@@ -38,18 +52,20 @@ enum LoginItem {
   nonisolated static func shouldEnableOnLaunch(configured: Bool, isE2E: Bool, bundlePath: String)
     -> Bool
   {
-    guard !configured, !isE2E else { return false }
-    return bundlePath.hasSuffix(".app") && !bundlePath.contains("/build/")
-      && !bundlePath.contains("/.build/")
+    !configured && isInstalledCopy(isE2E: isE2E, bundlePath: bundlePath)
   }
 
-  /// Turns it on at first launch (see `shouldEnableOnLaunch`). Failures are ignored: Settings shows the state.
-  static func enableOnFirstLaunch(defaults: UserDefaults = .standard) {
+  /// Turns it on at first launch (see `shouldEnableOnLaunch`). Later launches only read its status, which points
+  /// it back at this copy if a build-folder copy had taken it over. Failures are ignored: Settings shows the state.
+  static func setUpAtLaunch(defaults: UserDefaults = .standard) {
     guard
       shouldEnableOnLaunch(
         configured: defaults.bool(forKey: configuredKey),
         isE2E: defaults.string(forKey: "E2EOutput") != nil, bundlePath: Bundle.main.bundlePath)
-    else { return }
+    else {
+      _ = state
+      return
+    }
     defaults.set(true, forKey: configuredKey)
     try? set(true)
   }

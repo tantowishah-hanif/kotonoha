@@ -41,7 +41,6 @@ struct SettingsView: View {
         Text("日本語").tag(AppLanguage.japanese)
       }
       Toggle(
-        tr("Open at login"),
         isOn: Binding(
           get: { loginItem != .off },
           set: { on in
@@ -49,7 +48,16 @@ struct SettingsView: View {
             UserDefaults.standard.set(true, forKey: LoginItem.configuredKey)
             loginItem = LoginItem.state
           })
-      )
+      ) {
+        VStack(alignment: .leading, spacing: 2) {
+          Text(tr("Open at login"))
+          if !LoginItem.isAvailable {
+            Text(tr("Only the installed app can open at login."))
+              .font(.caption).foregroundStyle(.secondary)
+          }
+        }
+      }
+      .disabled(!LoginItem.isAvailable)
       if loginItem == .needsApproval {
         HStack {
           Label(

@@ -55,11 +55,16 @@ for mode in $modes; do
     rm -rf "$out/$mode"
     echo "==> E2E: $mode"
     mkdir -p "$out/$mode"
+    started=$(date '+%Y-%m-%d %H:%M:%S')
     "$binary" -E2EOutput "$out/$mode" -KotonohaDeck "$deck" -aiEnabled "$ai" -AnkiConnectURL "$anki" \
         -explanationLanguage "$lang" -appLanguage "$ui" -HistoryFile "$out/$mode/history.json" >/dev/null 2>&1 &
     pid=$!
     for _ in $(seq 1 600); do kill -0 "$pid" 2>/dev/null || break; sleep 0.5; done
     if kill -0 "$pid" 2>/dev/null; then kill "$pid"; echo "timed out"; status=1; continue; fi
+    # macOS points the login item at whichever copy asks for its status; the daemon logs that copy's pid.
+    /usr/bin/log show --style compact --start "$started" --predicate \
+        "process == \"backgroundtaskmanagementd\" AND eventMessage CONTAINS \"pid=$pid,\"" \
+        >"$out/$mode/login-item.log" 2>/dev/null || true
     python3 -I scripts/e2e_check.py "$out/$mode" "$mode" || status=1
 done
 exit $status
