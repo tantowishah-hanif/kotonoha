@@ -74,7 +74,7 @@ import Testing
 
   @Test func aProcessLaunchedAheadIsUsed() async throws {
     let fake = try FakeClaude(FakeClaude.result(Self.reply))
-    let prepared = try #require(fake.client.prepareEnrich(knownWords: ["猫"]))
+    let prepared = fake.client.prepareEnrich(knownWords: ["猫"])
     #expect(await eventually { fake.launches == 1 })
     #expect(fake.calls == 0)  // nothing is sent until the call
     #expect(try await answer(fake, knownWords: ["猫"], prepared: prepared) != nil)
@@ -84,28 +84,37 @@ import Testing
 
   @Test func aProcessLaunchedForOtherKnownWordsIsReplaced() async throws {
     let fake = try FakeClaude(FakeClaude.result(Self.reply))
-    let prepared = try #require(fake.client.prepareEnrich(knownWords: ["猫"]))
+    let prepared = fake.client.prepareEnrich(knownWords: ["猫"])
     #expect(await eventually { fake.launches == 1 })
     #expect(try await answer(fake, knownWords: ["犬"], prepared: prepared) != nil)
-    #expect(await eventually { fake.terminations == 1 })
+    // ≥ 1: the new process may also be stopped at its result line before it exits by itself.
+    #expect(await eventually { fake.terminations >= 1 })
+    #expect(prepared.isUsable == false)
     #expect(fake.launches == 2)
     #expect(fake.calls == 1)
   }
 
   @Test func aProcessThatExitedIsReplaced() async throws {
-    let fake = try FakeClaude("", waitsForMessage: false)  // exits at once, like a crashed CLI
-    let prepared = try #require(fake.client.prepareEnrich(knownWords: []))
-    #expect(await eventually { prepared.isUsable == false })
-    let working = try FakeClaude(FakeClaude.result(Self.reply))
-    var last: Enrichment?
-    for try await enrichment in working.client.enrich(
-      word: "生物", reading: "せいぶつ", entry: try Self.seibutsu(), knownWords: [],
-      prepared: prepared)
-    {
-      last = enrichment
+    let fake = try FakeClaude(FakeClaude.result(Self.reply), firstLaunchExits: true)
+    let prepared = fake.client.prepareEnrich(knownWords: [])
+    #expect(await eventually(timeout: .seconds(5)) { prepared.isUsable == false })
+    #expect(try await answer(fake, prepared: prepared)?.hint == "h")
+    #expect(fake.launches == 2)
+  }
+
+  /// Logged out or crashed: no result line, so the CLI's own message is shown.
+  @Test func anExampleCallEndingWithoutAResultReportsStderr() async throws {
+    let fake = try FakeClaude("echo 'not logged in' >&2\nexit 1")
+    await #expect(throws: ClaudeCodeClient.Failure.failed("not logged in")) {
+      _ = try await answer(fake)
     }
-    #expect(last?.hint == "h")
-    #expect(working.launches == 1)
+  }
+
+  @Test func askAIExitingCleanlyWithoutAResultIsMalformed() async throws {
+    let fake = try FakeClaude("echo 'something else'")
+    await #expect(throws: ClaudeCodeClient.Failure.malformedResponse) {
+      try await fake.client.explain(word: "未学習")
+    }
   }
 
   @Test func aCLIErrorIsReported() async throws {

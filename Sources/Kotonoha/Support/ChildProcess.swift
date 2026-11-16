@@ -54,8 +54,8 @@ final class ChildProcess: @unchecked Sendable {
     }
   }
 
-  /// Started, and neither exited nor terminated.
-  var isAlive: Bool { state.withLock { $0.started && !$0.exited && !$0.terminated } }
+  /// Neither exited nor terminated (it may still be launching).
+  var isAlive: Bool { state.withLock { !$0.exited && !$0.terminated } }
 
   /// Writes to stdin (`input: true`). A failed write is ignored: stdout and the exit status tell what happened.
   func send(_ data: Data) {

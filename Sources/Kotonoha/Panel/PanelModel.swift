@@ -296,7 +296,8 @@ final class PanelModel {
           let answer = client.enrich(
             word: word, reading: reading, entry: entry, knownWords: knownWords,
             needsMeaning: needsMeaning, prepared: app.prewarmer.take())
-          app.prewarmer.warm(client: client, knownWords: knownWords)  // for the next call
+          // For the next call; not if AI was turned off while this one ran.
+          if app.settings.aiEnabled { app.prewarmer.warm(client: client, knownWords: knownWords) }
           for try await enrichment in answer {
             guard !Task.isCancelled, var item = entryAI[id] else { return }
             item.draft.hint = enrichment.hint

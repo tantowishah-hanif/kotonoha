@@ -41,6 +41,21 @@ import Testing
     #expect(await eventually { new.launches == 1 && old.terminations == 1 })
   }
 
+  /// A waiting process that died (crash, logout) isn't kept: the next warm launches another.
+  @Test func aWaitingProcessThatDiedIsReplaced() async throws {
+    let fake = try FakeClaude(FakeClaude.result(Self.reply), firstLaunchExits: true)
+    let prewarmer = ClaudePrewarmer()
+    defer { prewarmer.stop() }
+    #expect(
+      await eventually(timeout: .seconds(5)) {
+        prewarmer.warm(client: fake.client, knownWords: [])
+        return fake.launches == 2
+      })
+    let taken = try #require(prewarmer.take())
+    defer { taken.stop() }
+    #expect(taken.isUsable)
+  }
+
   @Test func stopTerminatesTheWaitingProcess() async throws {
     let fake = try FakeClaude(FakeClaude.result(Self.reply))
     let prewarmer = ClaudePrewarmer()

@@ -65,11 +65,11 @@ final class AppState {
 
   /// Run at launch and whenever Settings change.
   func checkSetup() async {
+    if !settings.aiEnabled { prewarmer.stop() }  // at once, not after the Anki checks below
     checkDefinitions()
     await refreshAnki()
     await moveLegacyDeck()
     guard settings.aiEnabled else {
-      prewarmer.stop()
       setup.claude = nil
       return
     }

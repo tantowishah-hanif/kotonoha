@@ -68,11 +68,13 @@ struct ClaudeCodeClient: Sendable {
     func stop() { process.terminate() }
   }
 
-  /// Launches a `claude` for a later `enrich(…, prepared:)` with the same Known words.
-  func prepareEnrich(knownWords: Set<String>) -> Prepared? {
+  /// Launches a `claude` for a later `enrich(…, prepared:)` with the same Known words. The launch runs off the
+  /// caller's thread: endpoint security can hold the first launch of a new Claude Code version for seconds, and
+  /// the caller is the panel opening. If it fails, the call that uses it fails the same way a new launch would.
+  func prepareEnrich(knownWords: Set<String>) -> Prepared {
     let system = ExplanationPrompt.iPlusOneSystem(knownWords: knownWords)
     let process = enrichProcess(system: system)
-    guard (try? process.launch()) != nil else { return nil }
+    Task.detached { try? process.launch() }
     return Prepared(process: process, executable: executable, system: system, launched: .now)
   }
 
@@ -248,8 +250,7 @@ struct ClaudeCodeClient: Sendable {
         return try Self.result(from: data)
       }
       try Task.checkCancellation()
-      let exit = await process.exit()
-      try Self.check(exit, evenOnSuccess: true)
+      try Self.check(await process.exit())
       throw Failure.malformedResponse  // exited cleanly without a result
     } onCancel: {
       process.terminate()

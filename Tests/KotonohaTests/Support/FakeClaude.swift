@@ -13,42 +13,35 @@ struct FakeClaude {
   let client: ClaudeCodeClient
   private let dir: URL
 
-  /// `waitsForMessage: false` answers at once even when it should wait (a process that died early).
-  init(_ body: String, waitsForMessage: Bool = true) throws {
+  /// `firstLaunchExits`: the first process exits right after launching, like a CLI that crashed while waiting.
+  init(_ body: String, firstLaunchExits: Bool = false) throws {
     dir = FileManager.default.temporaryDirectory.appending(path: "kb-fake-\(UUID())")
     try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
     try body.write(to: dir.appending(path: "body.sh"), atomically: true, encoding: .utf8)
-    if waitsForMessage { try Data().write(to: dir.appending(path: "waits")) }
+    if firstLaunchExits { try Data().write(to: dir.appending(path: "first-launch-exits")) }
     let executable = dir.appending(path: "claude")
-    try FileManager.default.createSymbolicLink(
-      at: executable, withDestinationURL: try Self.script())
+    try FileManager.default.createSymbolicLink(at: executable, withDestinationURL: Self.script)
     client = ClaudeCodeClient(executable: executable)
   }
 
-  private static let shared = FileManager.default.temporaryDirectory.appending(
-    path: "kb-fake-claude-\(UUID()).sh")
-
-  private static func script() throws -> URL {
-    guard !FileManager.default.fileExists(atPath: shared.path) else { return shared }
-    let staging = shared.deletingPathExtension().appendingPathExtension("\(UUID()).tmp")
-    try #"""
+  /// Written once per test run (a static initializer runs exactly once, also with tests in parallel).
+  private static let script: URL = {
+    let url = FileManager.default.temporaryDirectory.appending(path: "kb-fake-claude-\(UUID()).sh")
+    try? #"""
     #!/bin/sh
     dir="${0%/*}"
     trap 'echo terminated >> "$dir/terminations.log"; exit 143' TERM
     echo launch >> "$dir/launches.log"
-    if [ -e "$dir/waits" ]; then
-      case " $* " in *" --input-format "*) IFS= read -r message || exit 0 ;; esac
-    fi
+    if [ -e "$dir/first-launch-exits" ] && [ "$(wc -l < "$dir/launches.log")" -le 1 ]; then exit 0; fi
+    case " $* " in *" --input-format "*) IFS= read -r message || exit 0 ;; esac
     printf '%s\n' "$*" >> "$dir/arguments.log"
     printf '%s\n' "$message" >> "$dir/messages.log"
     echo call >> "$dir/calls.log"
     . "$dir/body.sh"
-    """#.write(to: staging, atomically: false, encoding: .utf8)
-    try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: staging.path)
-    // Tests create fakes in parallel: whoever renames first wins; the others' copies are dropped.
-    if rename(staging.path, shared.path) != 0 { try? FileManager.default.removeItem(at: staging) }
-    return shared
-  }
+    """#.write(to: url, atomically: true, encoding: .utf8)
+    try? FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: url.path)
+    return url
+  }()
 
   /// Processes started, including ones launched ahead that never got a message.
   var launches: Int { lines("launches.log").count }
