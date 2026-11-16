@@ -43,6 +43,71 @@ import Testing
     #expect(answer.dictionaryForm == "未学習")
   }
 
+  private func answer(
+    _ fake: FakeClaude, knownWords: Set<String> = [], prepared: ClaudeCodeClient.Prepared? = nil
+  )
+    async throws -> Enrichment?
+  {
+    var last: Enrichment?
+    for try await enrichment in fake.client.enrich(
+      word: "生物", reading: "せいぶつ", entry: try Self.seibutsu(), knownWords: knownWords,
+      prepared: prepared)
+    {
+      last = enrichment
+    }
+    return last
+  }
+
+  /// The prompt is sent over stdin, so a process launched ahead (before the word was known) is called the same way.
+  @Test func theWordGoesOverStdinNotTheCommandLine() async throws {
+    let fake = try FakeClaude(FakeClaude.result(Self.reply))
+    #expect(try await answer(fake)?.example.ja == "<b>生物</b>を見た。")
+    #expect(fake.arguments.contains("--input-format stream-json"))
+    #expect(fake.arguments.contains("生物") == false)
+    let message = try #require(fake.messages.first)
+    let object = try #require(
+      try JSONSerialization.jsonObject(with: Data(message.utf8)) as? [String: Any])
+    let content = try #require((object["message"] as? [String: Any])?["content"] as? String)
+    #expect(object["type"] as? String == "user")
+    #expect(content.contains("生物"))
+  }
+
+  @Test func aProcessLaunchedAheadIsUsed() async throws {
+    let fake = try FakeClaude(FakeClaude.result(Self.reply))
+    let prepared = try #require(fake.client.prepareEnrich(knownWords: ["猫"]))
+    #expect(await eventually { fake.launches == 1 })
+    #expect(fake.calls == 0)  // nothing is sent until the call
+    #expect(try await answer(fake, knownWords: ["猫"], prepared: prepared) != nil)
+    #expect(fake.launches == 1)
+    #expect(fake.calls == 1)
+  }
+
+  @Test func aProcessLaunchedForOtherKnownWordsIsReplaced() async throws {
+    let fake = try FakeClaude(FakeClaude.result(Self.reply))
+    let prepared = try #require(fake.client.prepareEnrich(knownWords: ["猫"]))
+    #expect(await eventually { fake.launches == 1 })
+    #expect(try await answer(fake, knownWords: ["犬"], prepared: prepared) != nil)
+    #expect(await eventually { fake.terminations == 1 })
+    #expect(fake.launches == 2)
+    #expect(fake.calls == 1)
+  }
+
+  @Test func aProcessThatExitedIsReplaced() async throws {
+    let fake = try FakeClaude("", waitsForMessage: false)  // exits at once, like a crashed CLI
+    let prepared = try #require(fake.client.prepareEnrich(knownWords: []))
+    #expect(await eventually { prepared.isUsable == false })
+    let working = try FakeClaude(FakeClaude.result(Self.reply))
+    var last: Enrichment?
+    for try await enrichment in working.client.enrich(
+      word: "生物", reading: "せいぶつ", entry: try Self.seibutsu(), knownWords: [],
+      prepared: prepared)
+    {
+      last = enrichment
+    }
+    #expect(last?.hint == "h")
+    #expect(working.launches == 1)
+  }
+
   @Test func aCLIErrorIsReported() async throws {
     let fake = try FakeClaude(FakeClaude.result("boom", isError: true))
     await #expect(throws: ClaudeCodeClient.Failure.failed("boom")) {

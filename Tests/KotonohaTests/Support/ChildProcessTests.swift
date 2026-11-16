@@ -53,6 +53,29 @@ struct ChildProcessTests {
     #expect(ContinuousClock.now - start < .seconds(1))
   }
 
+  @Test func sendsInputToAProcessLaunchedAhead() async throws {
+    let child = ChildProcess(
+      executable: shell, arguments: ["-c", "read -r line; echo \"got $line\""], input: true)
+    try child.launch()
+    #expect(child.isAlive)
+    let lines = try child.lines()
+    child.send(Data("hi\n".utf8))
+    var first: String?
+    for await line in lines {
+      first = line
+      break
+    }
+    #expect(first == "got hi")
+  }
+
+  /// Without F_SETNOSIGPIPE, writing to a closed pipe raises SIGPIPE and kills the app.
+  @Test func sendingToAChildThatExitedDoesNothing() async throws {
+    let child = ChildProcess(executable: shell, arguments: ["-c", "exit 0"], input: true)
+    _ = try await child.output()
+    #expect(child.isAlive == false)
+    child.send(Data(repeating: 65, count: 200_000))
+  }
+
   @Test func terminatedBeforeStartNeverLaunches() async throws {
     let marker = FileManager.default.temporaryDirectory.appending(path: "kb-child-\(UUID())")
     let child = ChildProcess(executable: shell, arguments: ["-c", "touch '\(marker.path)'"])

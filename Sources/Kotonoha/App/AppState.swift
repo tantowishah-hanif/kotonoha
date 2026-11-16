@@ -25,6 +25,7 @@ final class AppState {
   var translator: any SentenceTranslator
   /// The located Claude Code (set by checkSetup; tests point it at a stand-in executable).
   var claude: ClaudeCodeClient?
+  let prewarmer = ClaudePrewarmer()
   private(set) var knownWords: Set<String> = []
   /// Tests point this at a fake AnkiConnect; the deck always follows the settings.
   var ankiOverride: AnkiClient?
@@ -68,6 +69,7 @@ final class AppState {
     await refreshAnki()
     await moveLegacyDeck()
     guard settings.aiEnabled else {
+      prewarmer.stop()
       setup.claude = nil
       return
     }

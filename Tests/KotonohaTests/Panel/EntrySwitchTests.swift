@@ -23,7 +23,7 @@ import Testing
   private func fakeClaudeRejectedFirst() throws -> (ClaudeCodeClient, FakeClaude) {
     let fake = try FakeClaude(
       """
-      if [ "$(wc -l < "$(dirname "$0")/calls.log")" -le 1 ]; then
+      if [ "$(wc -l < "$dir/calls.log")" -le 1 ]; then
         \(FakeClaude.result(Self.bad))
       else
         \(FakeClaude.result(Self.good))

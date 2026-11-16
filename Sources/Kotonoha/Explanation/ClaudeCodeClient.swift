@@ -47,29 +47,60 @@ struct ClaudeCodeClient: Sendable {
     return status["loggedIn"] as? Bool == true
   }
 
+  /// A `claude` for the next i+1 call, launched ahead so the call skips Claude Code's startup (0.25–0.5 s). It
+  /// waits on stdin: nothing is sent until a call writes its message (the Known words are only an argument).
+  struct Prepared: Sendable {
+    /// An older one is replaced rather than used, in case Claude Code dropped it.
+    static let maxAge: Duration = .seconds(600)
+
+    fileprivate let process: ChildProcess
+    let executable: URL
+    let system: String
+    let launched: ContinuousClock.Instant
+
+    var isUsable: Bool { process.isAlive && ContinuousClock.now - launched < Self.maxAge }
+
+    /// Usable for a call by `client` with this system prompt (Claude Code may have moved; Known words change).
+    func fits(_ client: ClaudeCodeClient, system: String) -> Bool {
+      isUsable && executable == client.executable && self.system == system
+    }
+
+    func stop() { process.terminate() }
+  }
+
+  /// Launches a `claude` for a later `enrich(…, prepared:)` with the same Known words.
+  func prepareEnrich(knownWords: Set<String>) -> Prepared? {
+    let system = ExplanationPrompt.iPlusOneSystem(knownWords: knownWords)
+    let process = enrichProcess(system: system)
+    guard (try? process.launch()) != nil else { return nil }
+    return Prepared(process: process, executable: executable, system: system, launched: .now)
+  }
+
   /// The i+1 example and Hint for a dictionary word, streamed: yields the parsed fields after every text chunk.
-  /// Sends only the dictionary entry. Cancelling the consuming task stops the `claude` process.
+  /// Sends only the dictionary entry. Uses `prepared` if it is still running and was launched for this executable
+  /// and these Known words, otherwise stops it and launches a new process. Cancelling the consuming task stops the `claude` process.
   func enrich(
     word: String, reading: String, entry: DictionaryEntry, knownWords: Set<String>,
-    needsMeaning: Bool = false
+    needsMeaning: Bool = false, prepared: Prepared? = nil
   ) -> AsyncThrowingStream<Enrichment, Error> {
-    let arguments =
-      Self.arguments(
-        prompt: ExplanationPrompt.enrichmentInput(
-          word: word, reading: reading, entry: entry, needsMeaning: needsMeaning),
-        system: ExplanationPrompt.iPlusOneSystem(knownWords: knownWords),
-        model: ExplanationPrompt.enrichModel,
-        effort: ExplanationPrompt.enrichEffort, format: "stream-json")
-      + ["--verbose", "--include-partial-messages"]
-      // Thinking adds 2–3 s and isn't needed for one sentence. Haiku may still think sometimes (measured 3/8).
-      + ["--settings", #"{"alwaysThinkingEnabled":false}"#]
-    let process = ChildProcess(
-      executable: executable, arguments: arguments, environment: ["MAX_THINKING_TOKENS": "0"])
+    let system = ExplanationPrompt.iPlusOneSystem(knownWords: knownWords)
+    let process: ChildProcess
+    if let prepared, prepared.fits(self, system: system) {
+      process = prepared.process
+    } else {
+      prepared?.stop()
+      process = enrichProcess(system: system)
+    }
+    let message = Self.userMessage(
+      ExplanationPrompt.enrichmentInput(
+        word: word, reading: reading, entry: entry, needsMeaning: needsMeaning))
     return AsyncThrowingStream { continuation in
       let reader = Task.detached {
         do {
           var text = ""
-          for try await line in try process.lines() {
+          let lines = try process.lines()
+          process.send(message)
+          for try await line in lines {
             switch try Self.streamEvent(line) {
             case .text(let chunk):
               text += chunk
@@ -99,6 +130,29 @@ struct ClaudeCodeClient: Sendable {
         process.terminate()
       }
     }
+  }
+
+  /// The prompt goes over stdin (`--input-format stream-json`), so a launched-ahead process and a new one are
+  /// called the same way.
+  private func enrichProcess(system: String) -> ChildProcess {
+    let arguments =
+      Self.arguments(
+        prompt: nil, system: system, model: ExplanationPrompt.enrichModel,
+        effort: ExplanationPrompt.enrichEffort, format: "stream-json")
+      + ["--input-format", "stream-json", "--verbose", "--include-partial-messages"]
+      // Thinking adds 2–3 s and isn't needed for one sentence. Haiku may still think sometimes (measured 3/8).
+      + ["--settings", #"{"alwaysThinkingEnabled":false}"#]
+    return ChildProcess(
+      executable: executable, arguments: arguments, environment: ["MAX_THINKING_TOKENS": "0"],
+      input: true)
+  }
+
+  /// One stream-json input line: a user message.
+  static func userMessage(_ text: String) -> Data {
+    let message: [String: Any] = ["type": "user", "message": ["role": "user", "content": text]]
+    var line = (try? JSONSerialization.data(withJSONObject: message)) ?? Data()
+    line.append(UInt8(ascii: "\n"))
+    return line
   }
 
   enum StreamEvent: Equatable {
@@ -154,11 +208,11 @@ struct ClaudeCodeClient: Sendable {
   }
 
   /// No tools, no MCP servers, no user/project settings (hooks, CLAUDE.md, plugins): a plain model call.
+  /// Without `prompt`, the prompt comes over stdin.
   static func arguments(
-    prompt: String, system: String, model: String, effort: String, format: String = "json"
+    prompt: String?, system: String, model: String, effort: String, format: String = "json"
   ) -> [String] {
-    [
-      "-p", prompt,
+    ["-p"] + (prompt.map { [$0] } ?? []) + [
       "--output-format", format,
       "--system-prompt", system,
       "--model", model,
