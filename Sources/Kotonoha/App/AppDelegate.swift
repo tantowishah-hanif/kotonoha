@@ -75,7 +75,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
     }
     SingleInstance.quitOlderCopies()
     registerHotKey()
-    LoginItem.enableOnFirstLaunch()
+    LoginItem.setUpAtLaunch()
     Task { await state.checkSetup() }
     // Show the panel at launch so setup problems are visible even if the icon is hidden; not when macOS
     // starts the app at login, where it waits quietly for ⌥Space.

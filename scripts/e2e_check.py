@@ -180,6 +180,9 @@ check(hide.get("revealedAfterClick") is True, "hide translation: shown after cli
 check(hide.get("hiddenForNextWord") is True, "hide translation: hidden again for the next word")
 
 check(results.get("launchedAtLogin") is False, "launched by hand, not detected as a login launch")
+login_item_log = os.path.join(out, "login-item.log")
+check(os.path.exists(login_item_log) and "pid=" not in open(login_item_log).read(),
+      "an E2E run never asks for the login item's status (it would point the login item at build/)")
 
 st = results.get("sentenceTranslation", {})
 check(st.get("sentence-translated", {}).get("translation", "").startswith("done("), f"sentence translation: shown above the words ({st.get('sentence-translated')})")

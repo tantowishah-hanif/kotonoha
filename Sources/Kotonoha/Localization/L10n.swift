@@ -86,6 +86,7 @@ enum L10n {
       "この Mac で翻訳するには、システム設定 → 言語と地域 → 翻訳言語 で日本語と英語を一度ダウンロードしてください。",
     "Open System Settings": "システム設定を開く",
     "Open at login": "ログイン時に開く",
+    "Only the installed app can open at login.": "ログイン時に開けるのはインストールしたアプリだけです。",
     "Kotonoha deck": "Kotonoha のデッキ",
     "New cards go to": "新しいカードの追加先",
     "Group": "グループ",
