@@ -1,0 +1,100 @@
+{"doneMs":2097.3457079999998,"error":null,"example":"資料はクラウド上で<b>共有<\/b>されているので、各自いつでも確認できます。","exampleMs":1530.8721249999999,"failed":false,"model":"claude-haiku-5-5","round":1,"word":"共有"}
+{"doneMs":2087.822208,"error":null,"example":"会議の前に資料の内容を<b>確認<\/b>してください。","exampleMs":1683.293083,"failed":false,"model":"claude-haiku-5-5","round":1,"word":"確認"}
+{"doneMs":2322.0948749999998,"error":null,"example":"お客様からのクレームへの<b>対応<\/b>を、明日の朝会で報告します。","exampleMs":1621.1171669999999,"failed":false,"model":"claude-haiku-5-5","round":1,"word":"対応"}
+{"doneMs":2200.952417,"error":null,"example":"修正の件、<b>了解<\/b>しました。","exampleMs":1628.1160420000001,"failed":false,"model":"claude-haiku-5-5","round":1,"word":"了解"}
+{"doneMs":2197.4355839999998,"error":null,"example":"新しい機能の導入について、来週の会議で<b>検討<\/b>したいと思います。","exampleMs":1903.1295,"failed":false,"model":"claude-haiku-5-5","round":1,"word":"検討"}
+{"doneMs":2390.881875,"error":null,"example":"新しい設備の導入は、まず<b>稟議<\/b>を通してから進めてください。","exampleMs":1588.776208,"failed":false,"model":"claude-haiku-5-5","round":1,"word":"稟議"}
+{"doneMs":2085.925084,"error":null,"example":"来週の<b>生物<\/b>の実験データを共有してください。","exampleMs":1548.761,"failed":false,"model":"claude-haiku-5-5","round":1,"word":"生物"}
+{"doneMs":5347.7474160000002,"error":null,"example":"会議室の<b>野<\/b>にあるボタンを押してください。","exampleMs":3985.1058750000002,"failed":false,"model":"claude-haiku-5-5","round":1,"word":"野"}
+{"doneMs":4233.1355409999996,"error":null,"example":"来週までに<b>見積もり<\/b>を送ってください。","exampleMs":3682.3657910000002,"failed":false,"model":"claude-haiku-5-5","round":1,"word":"見積もり"}
+{"doneMs":2786.790125,"error":null,"example":"会議でシステム状態の<b>遷移<\/b>を説明しました。","exampleMs":2477.1582090000002,"failed":false,"model":"claude-haiku-5-5","round":1,"word":"遷移"}
+{"doneMs":2075.5252919999998,"error":null,"example":"資料はクラウドで<b>共有<\/b>されているので、いつでも最新版を確認できます。","exampleMs":1576.0401670000001,"failed":false,"model":"claude-haiku-5-5","round":2,"word":"共有"}
+{"doneMs":2118.2309999999998,"error":null,"example":"送付前に数字を<b>確認<\/b>してください。","exampleMs":1519.6903750000001,"failed":false,"model":"claude-haiku-5-5","round":2,"word":"確認"}
+{"doneMs":2261.9652919999999,"error":null,"example":"問い合わせには<b>対応<\/b>できる担当者を今日中に決めましょう。","exampleMs":1960.4259590000001,"failed":false,"model":"claude-haiku-5-5","round":2,"word":"対応"}
+{"doneMs":2675.3881249999999,"error":null,"example":"指示の内容は<b>了解<\/b>しました。","exampleMs":1475.0951250000001,"failed":false,"model":"claude-haiku-5-5","round":2,"word":"了解"}
+{"doneMs":5884.1268330000003,"error":null,"example":"新機能の導入について、来週の会議で<b>検討<\/b>したいと思います。","exampleMs":3802.6480000000001,"failed":false,"model":"claude-haiku-5-5","round":2,"word":"検討"}
+{"doneMs":5244.3580000000002,"error":null,"example":"新しい設備の導入について<b>稟議<\/b>を回しました。","exampleMs":3552.0880419999999,"failed":false,"model":"claude-haiku-5-5","round":2,"word":"稟議"}
+{"doneMs":5101.0035829999997,"error":null,"example":"来月の<b>生物<\/b>の授業で、顕微鏡観察の準備をします。","exampleMs":3241.3235410000002,"failed":false,"model":"claude-haiku-5-5","round":2,"word":"生物"}
+{"doneMs":10863.531042000001,"error":"AI の例文で単語が示されていませんでした。もう一度お試しください。 辞書の例文を表示しています。","example":"","exampleMs":null,"failed":true,"model":"claude-haiku-5-5","round":2,"word":"野"}
+{"doneMs":5185.0473750000001,"error":null,"example":"取引先に<b>見積もり<\/b>を送りました。","exampleMs":3563.4492909999999,"failed":false,"model":"claude-haiku-5-5","round":2,"word":"見積もり"}
+{"doneMs":12926.833583,"error":null,"example":"画面の<b>遷移<\/b>をテストで確認してください。","exampleMs":10890.302292,"failed":false,"model":"claude-haiku-5-5","round":2,"word":"遷移"}
+{"doneMs":4765.7902910000003,"error":null,"example":"資料は<b>共有<\/b>フォルダに保存しておきました。","exampleMs":3285.6375830000002,"failed":false,"model":"claude-haiku-5-5","round":3,"word":"共有"}
+{"doneMs":5833.9172079999998,"error":null,"example":"送信前に内容を<b>確認<\/b>してください。","exampleMs":3676.6684999999998,"failed":false,"model":"claude-haiku-5-5","round":3,"word":"確認"}
+{"doneMs":5487.0772079999997,"error":null,"example":"お客様からのクレームに<b>対応<\/b>するため、担当者を呼びました。","exampleMs":3371.4571249999999,"failed":false,"model":"claude-haiku-5-5","round":3,"word":"対応"}
+{"doneMs":5669.2102500000001,"error":null,"example":"内容は<b>了解<\/b>しました。明日までに対応します。","exampleMs":3342.372042,"failed":false,"model":"claude-haiku-5-5","round":3,"word":"了解"}
+{"doneMs":5919.2492080000002,"error":null,"example":"新機能の導入について、来週の会議で<b>検討<\/b>しましょう。","exampleMs":3975.258167,"failed":false,"model":"claude-haiku-5-5","round":3,"word":"検討"}
+{"doneMs":5033.0813330000001,"error":null,"example":"新しい設備の購入は、来週までに<b>稟議<\/b>を通す必要があります。","exampleMs":3461.7017500000002,"failed":false,"model":"claude-haiku-5-5","round":3,"word":"稟議"}
+{"doneMs":2108.2981669999999,"error":null,"example":"当社では<b>生物<\/b>の研究データを外部に公開していません。","exampleMs":1498.6204170000001,"failed":false,"model":"claude-haiku-5-5","round":3,"word":"生物"}
+{"doneMs":4760.3034159999997,"error":null,"example":"会議室の<b>野<\/b>に置いてある資料は、後で片付けてください。","exampleMs":4441.8965829999997,"failed":false,"model":"claude-haiku-5-5","round":3,"word":"野"}
+{"doneMs":1971.905917,"error":null,"example":"取引先から<b>見積もり<\/b>を受け取りました。","exampleMs":1509.0345830000001,"failed":false,"model":"claude-haiku-5-5","round":3,"word":"見積もり"}
+{"doneMs":4480.8854170000004,"error":"AI の例文で単語が示されていませんでした。もう一度お試しください。","example":"","exampleMs":null,"failed":true,"model":"claude-haiku-5-5","round":3,"word":"遷移"}
+{"doneMs":2087.1070829999999,"error":null,"example":"資料はクラウド上で<b>共有<\/b>しているので、どの端末からでも確認できます。","exampleMs":1567.863417,"failed":false,"model":"claude-haiku-5-5","round":4,"word":"共有"}
+{"doneMs":2129.1241249999998,"error":null,"example":"送付前に内容の<b>確認<\/b>をお願いします。","exampleMs":1543.529041,"failed":false,"model":"claude-haiku-5-5","round":4,"word":"確認"}
+{"doneMs":2335.872875,"error":null,"example":"お客様からのクレームに<b>対応<\/b>するため、来週会議を設定しました。","exampleMs":1972.449625,"failed":false,"model":"claude-haiku-5-5","round":4,"word":"対応"}
+{"doneMs":2004.31675,"error":null,"example":"指示の内容は<b>了解<\/b>しました。","exampleMs":1400.3873330000001,"failed":false,"model":"claude-haiku-5-5","round":4,"word":"了解"}
+{"doneMs":3217.0876669999998,"error":null,"example":"新しい機能の導入について、来週のチームミーティングで<b>検討<\/b>したいと思います。","exampleMs":2568.5977080000002,"failed":false,"model":"claude-haiku-5-5","round":4,"word":"検討"}
+{"doneMs":2258.086041,"error":null,"example":"新しい設備の導入は、まず<b>稟議<\/b>を通してから進めます。","exampleMs":1865.8395410000001,"failed":false,"model":"claude-haiku-5-5","round":4,"word":"稟議"}
+{"doneMs":1800.8223330000001,"error":null,"example":"研究室で<b>生物<\/b>の実験データを整理しています。","exampleMs":1305.4063329999999,"failed":false,"model":"claude-haiku-5-5","round":4,"word":"生物"}
+{"doneMs":4122.1522910000003,"error":null,"example":"<b>野<\/b>の花が庭に咲いています。","exampleMs":3490.1387500000001,"failed":false,"model":"claude-haiku-5-5","round":4,"word":"野"}
+{"doneMs":2350.3112919999999,"error":null,"example":"取引先に<b>見積もり<\/b>を送付しました。","exampleMs":1418.6536249999999,"failed":false,"model":"claude-haiku-5-5","round":4,"word":"見積もり"}
+{"doneMs":4922.9722499999998,"error":null,"example":"画面の<b>遷移<\/b>が遅いので、確認してください。","exampleMs":3666.1299589999999,"failed":false,"model":"claude-haiku-5-5","round":4,"word":"遷移"}
+{"doneMs":2085.8584999999998,"error":null,"example":"資料はクラウド上で<b>共有<\/b>しています。","exampleMs":1505.7941249999999,"failed":false,"model":"claude-haiku-5-5","round":5,"word":"共有"}
+{"doneMs":2160.4581669999998,"error":null,"example":"送付前に内容を<b>確認<\/b>してください。","exampleMs":1442.679042,"failed":false,"model":"claude-haiku-5-5","round":5,"word":"確認"}
+{"doneMs":3313.9278340000001,"error":null,"example":"お客様からの問い合わせには、担当者が<b>対応<\/b>いたします。","exampleMs":1423.7603750000001,"failed":false,"model":"claude-haiku-5-5","round":5,"word":"対応"}
+{"doneMs":2190.8381250000002,"error":null,"example":"その件は<b>了解<\/b>しました。明日までに対応します。","exampleMs":1685.2776669999998,"failed":false,"model":"claude-haiku-5-5","round":5,"word":"了解"}
+{"doneMs":1869.798875,"error":null,"example":"新製品の仕様変更について、来週チームで<b>検討<\/b>します。","exampleMs":1343.070833,"failed":false,"model":"claude-haiku-5-5","round":5,"word":"検討"}
+{"doneMs":1870.1236249999999,"error":null,"example":"新しい設備の導入について<b>稟議<\/b>書を回覧しました。","exampleMs":1347.9973340000001,"failed":false,"model":"claude-haiku-5-5","round":5,"word":"稟議"}
+{"doneMs":2014.8078330000001,"error":null,"example":"<b>生物<\/b>の授業で顕微鏡を使いました。","exampleMs":1468.7427910000001,"failed":false,"model":"claude-haiku-5-5","round":5,"word":"生物"}
+{"doneMs":4788.8246669999999,"error":null,"example":"山と<b>野<\/b>を越えて、顧客を訪ねました。","exampleMs":4372.4552089999997,"failed":false,"model":"claude-haiku-5-5","round":5,"word":"野"}
+{"doneMs":2059.8987910000001,"error":null,"example":"取引先に<b>見積もり<\/b>を送っておきました。","exampleMs":1409.762708,"failed":false,"model":"claude-haiku-5-5","round":5,"word":"見積もり"}
+{"doneMs":5482.8742080000002,"error":null,"example":"プロジェクトの状態が<b>遷移<\/b>した。","exampleMs":5047.8528749999996,"failed":false,"model":"claude-haiku-5-5","round":5,"word":"遷移"}
+{"doneMs":2222.7967079999999,"error":null,"example":"資料は全員で<b>共有<\/b>してから会議に入りましょう。","exampleMs":1639.695375,"failed":false,"model":"claude-haiku-5-5","round":1,"word":"共有"}
+{"doneMs":1986.523375,"error":null,"example":"送信前に内容を<b>確認<\/b>してください。","exampleMs":1502.4522919999999,"failed":false,"model":"claude-haiku-5-5","round":1,"word":"確認"}
+{"doneMs":2401.0271670000002,"error":null,"example":"お客様からの問い合わせに<b>対応<\/b>するため、チームで担当を決めました。","exampleMs":1933.2324170000002,"failed":false,"model":"claude-haiku-5-5","round":1,"word":"対応"}
+{"doneMs":2090.804916,"error":null,"example":"指示の内容は<b>了解<\/b>しました。","exampleMs":1424.675166,"failed":false,"model":"claude-haiku-5-5","round":1,"word":"了解"}
+{"doneMs":2476.0398340000002,"error":null,"example":"新しい機能の導入について、来週の会議で<b>検討<\/b>したいと思います。","exampleMs":1872.9204999999999,"failed":false,"model":"claude-haiku-5-5","round":1,"word":"検討"}
+{"doneMs":2076.3398750000001,"error":null,"example":"新しいシステムの導入について、<b>稟議<\/b>書を作成しました。","exampleMs":1441.407792,"failed":false,"model":"claude-haiku-5-5","round":1,"word":"稟議"}
+{"doneMs":2065.9485,"error":null,"example":"研究チームは、この<b>生物<\/b>の遺伝子を解析している。","exampleMs":1565.7002499999999,"failed":false,"model":"claude-haiku-5-5","round":1,"word":"生物"}
+{"doneMs":2137.766709,"error":null,"example":"会議室の<b>野<\/b>に大きな窓があります。","exampleMs":1540.2162499999999,"failed":false,"model":"claude-haiku-5-5","round":1,"word":"野"}
+{"doneMs":1912.9947499999998,"error":null,"example":"取引先に<b>見積もり<\/b>を送りました。","exampleMs":1533.6871249999999,"failed":false,"model":"claude-haiku-5-5","round":1,"word":"見積もり"}
+{"doneMs":4297.1302500000002,"error":"AI の例文で単語が示されていませんでした。もう一度お試しください。","example":"","exampleMs":null,"failed":true,"model":"claude-haiku-5-5","round":1,"word":"遷移"}
+{"doneMs":2856.9161249999997,"error":null,"example":"資料はクラウド上で<b>共有<\/b>されているので、各自いつでも確認できます。","exampleMs":2516.201208,"failed":false,"model":"claude-haiku-5-5","round":2,"word":"共有"}
+{"doneMs":2057.4782500000001,"error":null,"example":"送付前に数字を<b>確認<\/b>してください。","exampleMs":1604.027959,"failed":false,"model":"claude-haiku-5-5","round":2,"word":"確認"}
+{"doneMs":2679.6417919999999,"error":null,"example":"お客様からのクレームに<b>対応<\/b>するため、担当者を呼びました。","exampleMs":2068.423792,"failed":false,"model":"claude-haiku-5-5","round":2,"word":"対応"}
+{"doneMs":2570.516333,"error":null,"example":"その件は<b>了解<\/b>しました。すぐに対応します。","exampleMs":1654.981125,"failed":false,"model":"claude-haiku-5-5","round":2,"word":"了解"}
+{"doneMs":2554.8100829999998,"error":null,"example":"新しい機能の導入について、来週の会議で<b>検討<\/b>したいと思います。","exampleMs":1860.5850829999999,"failed":false,"model":"claude-haiku-5-5","round":2,"word":"検討"}
+{"doneMs":2338.978083,"error":null,"example":"来週の新製品導入について、<b>稟議<\/b>を回します。","exampleMs":1660.5870829999999,"failed":false,"model":"claude-haiku-5-5","round":2,"word":"稟議"}
+{"doneMs":2528.9780000000001,"error":null,"example":"この実験で使う<b>生物<\/b>は、すべて無菌で育てています。","exampleMs":2095.9834999999998,"failed":false,"model":"claude-haiku-5-5","round":2,"word":"生物"}
+{"doneMs":2282.4939159999999,"error":null,"example":"会議室の<b>野<\/b>に、古い資料の箱が置いてあります。","exampleMs":1705.984416,"failed":false,"model":"claude-haiku-5-5","round":2,"word":"野"}
+{"doneMs":2069.7212920000002,"error":null,"example":"取引先に<b>見積もり<\/b>を送りました。","exampleMs":1496.3802499999999,"failed":false,"model":"claude-haiku-5-5","round":2,"word":"見積もり"}
+{"doneMs":2156.5884999999998,"error":null,"example":"システムの<b>遷移<\/b>は来月のリリースまでに完了させる予定です。","exampleMs":1804.8369579999999,"failed":false,"model":"claude-haiku-5-5","round":2,"word":"遷移"}
+{"doneMs":2665.4497080000001,"error":null,"example":"資料はクラウド上で<b>共有<\/b>しておくので、各自確認してください。","exampleMs":1682.549458,"failed":false,"model":"claude-haiku-5-5","round":3,"word":"共有"}
+{"doneMs":2105.5208750000002,"error":null,"example":"送信前に内容を<b>確認<\/b>してください。","exampleMs":1443.281334,"failed":false,"model":"claude-haiku-5-5","round":3,"word":"確認"}
+{"doneMs":2350.0699159999999,"error":null,"example":"問い合わせに<b>対応<\/b>するため、担当者を一人つけました。","exampleMs":1873.059375,"failed":false,"model":"claude-haiku-5-5","round":3,"word":"対応"}
+{"doneMs":2133.3354159999999,"error":null,"example":"その件は<b>了解<\/b>しました。明日までに対応します。","exampleMs":1442.0130409999999,"failed":false,"model":"claude-haiku-5-5","round":3,"word":"了解"}
+{"doneMs":2280.6307080000001,"error":null,"example":"新しい機能の導入について、来週の会議で<b>検討<\/b>したいと思います。","exampleMs":1963.1012909999999,"failed":false,"model":"claude-haiku-5-5","round":3,"word":"検討"}
+{"doneMs":2146.0301250000002,"error":null,"example":"新しいシステムの導入は、まず<b>稟議<\/b>を通してから進めてください。","exampleMs":1560.3524579999998,"failed":false,"model":"claude-haiku-5-5","round":3,"word":"稟議"}
+{"doneMs":2618.3352919999998,"error":null,"example":"この実験では<b>生物<\/b>の成長を毎日記録しています。","exampleMs":2009.1600000000001,"failed":false,"model":"claude-haiku-5-5","round":3,"word":"生物"}
+{"doneMs":4169.9612090000001,"error":null,"example":"会議室の<b>野<\/b>に置いてあった資料は、もう片付けてください。","exampleMs":3575.4894169999998,"failed":false,"model":"claude-haiku-5-5","round":3,"word":"野"}
+{"doneMs":2510.129958,"error":null,"example":"取引先に<b>見積もり<\/b>を提出しました。","exampleMs":1535.7582910000001,"failed":false,"model":"claude-haiku-5-5","round":3,"word":"見積もり"}
+{"doneMs":3871.3870830000001,"error":"AI の例文で単語が示されていませんでした。もう一度お試しください。","example":"","exampleMs":null,"failed":true,"model":"claude-haiku-5-5","round":3,"word":"遷移"}
+{"doneMs":1836.205917,"error":null,"example":"資料は全員で<b>共有<\/b>してください。","exampleMs":1390.5160000000001,"failed":false,"model":"claude-haiku-5-5","round":4,"word":"共有"}
+{"doneMs":1996.1079999999999,"error":null,"example":"送信前に内容を<b>確認<\/b>してください。","exampleMs":1393.980292,"failed":false,"model":"claude-haiku-5-5","round":4,"word":"確認"}
+{"doneMs":2421.0785420000002,"error":null,"example":"お客様からのクレームに<b>対応<\/b>するため、来週の会議を設定しました。","exampleMs":2059.9790419999999,"failed":false,"model":"claude-haiku-5-5","round":4,"word":"対応"}
+{"doneMs":2200.1882500000002,"error":null,"example":"指示の内容は<b>了解<\/b>しました。","exampleMs":1666.6348330000001,"failed":false,"model":"claude-haiku-5-5","round":4,"word":"了解"}
+{"doneMs":2313.6010000000001,"error":null,"example":"新しい機能の導入について、来週の会議で<b>検討<\/b>したいと思います。","exampleMs":1576.7258339999998,"failed":false,"model":"claude-haiku-5-5","round":4,"word":"検討"}
+{"doneMs":2276.3397089999999,"error":null,"example":"新しいシステムの導入について、<b>稟議<\/b>書を部長に提出しました。","exampleMs":1831.988625,"failed":false,"model":"claude-haiku-5-5","round":4,"word":"稟議"}
+{"doneMs":5137.4238750000004,"error":null,"example":"私は大学で<b>生物<\/b>の授業を受けています。","exampleMs":4671.8009590000001,"failed":false,"model":"claude-haiku-5-5","round":4,"word":"生物"}
+{"doneMs":4192.8666670000002,"error":null,"example":"会議の<b>野<\/b>で、新しい方針について話し合いました。","exampleMs":3563.9757920000002,"failed":false,"model":"claude-haiku-5-5","round":4,"word":"野"}
+{"doneMs":2062.7588329999999,"error":null,"example":"取引先に<b>見積もり<\/b>を送りました。","exampleMs":1481.1695,"failed":false,"model":"claude-haiku-5-5","round":4,"word":"見積もり"}
+{"doneMs":4348.3085000000001,"error":null,"example":"画面の<b>遷移<\/b>を確認してください。","exampleMs":3742.3114999999998,"failed":false,"model":"claude-haiku-5-5","round":4,"word":"遷移"}
+{"doneMs":null,"error":"timed out","example":"","exampleMs":null,"failed":true,"model":"claude-haiku-5-5","round":5,"word":"共有"}
+{"doneMs":null,"error":"timed out","example":"","exampleMs":null,"failed":true,"model":"claude-haiku-5-5","round":5,"word":"確認"}
+{"doneMs":null,"error":"timed out","example":"","exampleMs":null,"failed":true,"model":"claude-haiku-5-5","round":5,"word":"対応"}
+{"doneMs":null,"error":"timed out","example":"","exampleMs":null,"failed":true,"model":"claude-haiku-5-5","round":5,"word":"了解"}
+{"doneMs":null,"error":"timed out","example":"","exampleMs":null,"failed":true,"model":"claude-haiku-5-5","round":5,"word":"検討"}
+{"doneMs":null,"error":"timed out","example":"","exampleMs":null,"failed":true,"model":"claude-haiku-5-5","round":5,"word":"稟議"}
+{"doneMs":11810.301292,"error":null,"example":"試験の<b>生物<\/b>の範囲を教えてください。","exampleMs":10418.999458,"failed":false,"model":"claude-haiku-5-5","round":5,"word":"生物"}
+{"doneMs":5688.4355420000002,"error":"AI の例文で単語が示されていませんでした。もう一度お試しください。 辞書の例文を表示しています。","example":"","exampleMs":null,"failed":true,"model":"claude-haiku-5-5","round":5,"word":"野"}
+{"doneMs":2476.222417,"error":null,"example":"取引先に<b>見積もり<\/b>を送ります。","exampleMs":1672.9992499999998,"failed":false,"model":"claude-haiku-5-5","round":5,"word":"見積もり"}
+{"doneMs":4757.5970420000003,"error":null,"example":"画面の<b>遷移<\/b>が遅いので、原因を調べてください。","exampleMs":4373.8063330000004,"failed":false,"model":"claude-haiku-5-5","round":5,"word":"遷移"}

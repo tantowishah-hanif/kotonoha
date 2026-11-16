@@ -38,17 +38,7 @@ import Testing
 
   /// A stand-in `claude` that answers once with `reply`.
   private func fakeClaude(reply: String) throws -> ClaudeCodeClient {
-    let dir = FileManager.default.temporaryDirectory.appending(path: "kb-fake-\(UUID())")
-    try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-    let result = String(
-      decoding: try JSONSerialization.data(withJSONObject: [
-        "type": "result", "is_error": false, "result": reply,
-      ]), as: UTF8.self)
-    let script = dir.appending(path: "claude")
-    try "#!/bin/sh\nprintf '%s\\n' '\(result)'\n".write(
-      to: script, atomically: true, encoding: .utf8)
-    try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: script.path)
-    return ClaudeCodeClient(executable: script)
+    try FakeClaude(FakeClaude.result(reply)).client
   }
 
   @Test func japaneseMeaningComesFromTheDictionaryWithoutAI() throws {

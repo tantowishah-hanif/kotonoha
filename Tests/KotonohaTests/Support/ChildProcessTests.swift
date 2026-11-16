@@ -24,6 +24,58 @@ struct ChildProcessTests {
     #expect(exit.stderr.count == 200_000)
   }
 
+  @Test func readsLinesIncludingAnUnterminatedLastOne() async throws {
+    var lines: [String] = []
+    for await line in try ChildProcess(executable: shell, arguments: ["-c", "printf 'a\\nb\\nc'"])
+      .lines()
+    {
+      lines.append(line)
+    }
+    #expect(lines == ["a", "b", "c"])
+  }
+
+  /// FileHandle.bytes reads one pipe at a time across the app: a quiet child held up the others for 2 s.
+  @Test(.timeLimit(.minutes(1))) func aQuietChildDoesntHoldUpAnotherChildsOutput() async throws {
+    let quiet = ChildProcess(executable: shell, arguments: ["-c", "sleep 3; echo late"])
+    let waiting = Task { for await _ in try quiet.lines() {} }
+    defer {
+      quiet.terminate()
+      waiting.cancel()
+    }
+    try await Task.sleep(for: .milliseconds(200))
+    let start = ContinuousClock.now
+    var first: String?
+    for await line in try ChildProcess(executable: shell, arguments: ["-c", "echo now"]).lines() {
+      first = line
+      break
+    }
+    #expect(first == "now")
+    #expect(ContinuousClock.now - start < .seconds(1))
+  }
+
+  @Test func sendsInputToAProcessLaunchedAhead() async throws {
+    let child = ChildProcess(
+      executable: shell, arguments: ["-c", "read -r line; echo \"got $line\""], input: true)
+    try child.launch()
+    #expect(child.isAlive)
+    let lines = try child.lines()
+    child.send(Data("hi\n".utf8))
+    var first: String?
+    for await line in lines {
+      first = line
+      break
+    }
+    #expect(first == "got hi")
+  }
+
+  /// Without F_SETNOSIGPIPE, writing to a closed pipe raises SIGPIPE and kills the app.
+  @Test func sendingToAChildThatExitedDoesNothing() async throws {
+    let child = ChildProcess(executable: shell, arguments: ["-c", "exit 0"], input: true)
+    _ = try await child.output()
+    #expect(child.isAlive == false)
+    child.send(Data(repeating: 65, count: 200_000))
+  }
+
   @Test func terminatedBeforeStartNeverLaunches() async throws {
     let marker = FileManager.default.temporaryDirectory.appending(path: "kb-child-\(UUID())")
     let child = ChildProcess(executable: shell, arguments: ["-c", "touch '\(marker.path)'"])

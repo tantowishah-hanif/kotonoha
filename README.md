@@ -3,7 +3,7 @@
 A macOS menu bar app for learning work Japanese. Copy a word anywhere, press **⌥Space**, and Kotonoha shows the dictionary entry and an example sentence instantly. One click adds a minimal Anki card.
 
 - **Instant and offline by default.** Word, Reading, Meaning and politeness level come from JMdict, and the example sentence from Tatoeba, all stored on your Mac. Measured: under 3 ms per lookup.
-- **Optional AI (off by default).** Turn it on in Settings and Claude, through your own Claude Code login, writes an **i+1 example** using only words you already study in Anki, plus a hint for EN→JP cards. Measured: about 1.5–2 s per example (median 1.8 s; occasionally around 4 s). You don't need an API key.
+- **Optional AI (off by default).** Turn it on in Settings and Claude, through your own Claude Code login, writes an **i+1 example** using only words you already study in Anki, plus a hint for EN→JP cards. Measured: about 1–2 s per example (median 1.4 s; occasionally around 4 s). You don't need an API key.
 - **No duplicates.** Before adding, Kotonoha checks the Anki decks you choose, new cards included.
 - **Sentences too.** Copy a sentence and Kotonoha lists its words (found on your Mac; the sentence is never sent or saved). Click a word to read its meaning and example right there; each word is tagged New, Known or already in Anki.
 - **History.** Every word you look up is kept on your Mac, so reopening one is instant with no Claude call (switch off in Settings).

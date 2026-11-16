@@ -1,5 +1,5 @@
 ---
-status: proposed (2026-11-15): a plan, not implemented yet. The model choice (step 4) waits for a side-by-side comparison.
+status: accepted (2026-11-16): steps 0–3 implemented and measured (see "Results"). Step 4 is measured; the model choice is the user's and Haiku 5.5 stays until then.
 ---
 
 # Faster AI i+1 example: finish at the result, a pre-started Claude Code, a measured model choice
@@ -44,9 +44,11 @@ measured with the same harness.
 - `ClaudeCodeClient.explain` → `call()`: read `process.lines()` and return at the first line that parses as a
   `"type":"result"` object (reuse `result(from:)`), then terminate. Today `output()` reads to EOF, so the exit
   delay also delays the Ask AI answer itself. `run()` stays as it is for `locate()` and `isLoggedIn()`.
-- `PanelModel.enrich`, retry loop (`exampleAttempts`): once an Enrichment has `exampleComplete` and
-  `BoldExample.retarget` returns nil, `break` out of the `for try await` at once. That cancels the stream and
-  terminates the process, so the second attempt starts without waiting for TRANSLATION, HINT and exit.
+- ~~`PanelModel.enrich`, retry loop: break out at once when the example line is rejected.~~ Implemented, measured
+  and reverted (5988752): Haiku sometimes rejects its own first sentence and writes a corrected EXAMPLE line later
+  in the same reply (遷移: 3 of 10 raw replies, 移行 first, then 遷移). Breaking threw the correction away, and 遷移
+  failed 6 of 10 times instead of 2. The whole reply is read; a rejected call still ends at its result line, so
+  the retry waits for no process exit.
 
 Expected: Add is enabled 0.25–1.8 s sooner. The example itself appears no sooner.
 
@@ -66,14 +68,16 @@ was launched earlier and sends now. Both use the same code path.
     the process is terminated at `result` (step 1).
   - `isAlive`: started, not exited, not terminated.
 - `ClaudeCodeClient`:
-  - `Prepared` (process, system prompt, launch time) and `prepareEnrich(knownWords:)`. Nothing about any Word is
-    sent until a message is written; the Known-word system prompt only goes out with that message.
-  - `enrich(…, prepared:)` uses `prepared` only if it is alive, its system prompt equals the current
-    `iPlusOneSystem(knownWords:)`, and it is under 10 minutes old. Otherwise it terminates `prepared` and launches
-    a fresh process.
+  - `Prepared` (process, executable, system prompt, launch time) and `prepareEnrich(knownWords:)`. Nothing about
+    any Word is sent until a message is written; the Known-word system prompt only goes out with that message. The
+    launch runs detached, not on the main actor: endpoint security can hold the first launch of a new Claude Code
+    version for seconds, and the caller is the panel opening.
+  - `enrich(…, prepared:)` uses `prepared` only if it is alive, was launched for the same executable, its system
+    prompt equals the current `iPlusOneSystem(knownWords:)`, and it is under 10 minutes old. Otherwise it terminates
+    `prepared` and launches a fresh process.
 - A new `ClaudePrewarmer` (`@MainActor final class` in `Explanation/`), owned by `AppState` and shared by all
   panels, keeps at most one idle process. `warm(client:knownWords:)` does nothing if a live, matching one exists.
-  `take(knownWords:)` hands it over. `stop()` terminates it.
+  `take()` hands it over if it is still usable. `stop()` terminates it.
 - Wiring:
   - `PanelModel.open(with:)` calls `warm` when AI is on and `app.claude` is set.
   - Each enrich attempt calls `take`, passes the result to `client.enrich(prepared:)`, then calls `warm` for the
@@ -160,8 +164,8 @@ Unit tests use Swift Testing with fake `claude` shell scripts, as in `EntrySwitc
   - with different Known words the prepared process is terminated (logged by a `trap … TERM`) and a fresh one
     launches.
 - `ChildProcessTests`: `send` to a child that already exited doesn't crash.
-- `EntrySwitchTests` or `PanelFlowTests`: a rejected EXAMPLE line, streamed as a text delta and followed by
-  `sleep 5`, is retried at once: `.done` within 2 s, 2 calls.
+- `EntrySwitchTests`: a sentence corrected later in the same reply is used (1 call); a rejected reply is asked
+  once more (2 calls).
 - `ClaudePrewarmerTests`: `warm` launches once, a second `warm` does nothing, `stop` terminates, and `take` hands
   over only a live process.
 
@@ -177,6 +181,50 @@ Unit tests use Swift Testing with fake `claude` shell scripts, as in `EntrySwitc
      works.
 6. After merging: `scripts/install.sh`.
 
+## Results (2026-11-16)
+
+`AILatencyBenchmark`, 100 calls per side (10 words × 5 rounds × 2 alternations), means with 95% CI, Welch
+difference. "Example" is when the sentence shows; "done" is when Add is enabled.
+
+Session 1 (afternoon, quiet API), step 0 vs step 1 as first written (with the early break):
+
+| | example | done | under 3 s | failed |
+|---|---|---|---|---|
+| step 0 | 1.53 ± 0.19 s (median 1.20) | 1.89 ± 0.18 s (median 1.61) | 91% | 3 |
+| step 1 | 1.38 ± 0.13 s (median 1.19) | 1.59 ± 0.12 s (median 1.44) | 97% | 7 |
+| difference | −0.15 ± 0.23 s (none) | **−0.30 ± 0.22 s** | | |
+
+Session 2 (evening, noisy API: tails up to 17 s, 6 of step 0's calls timed out at 30 s), all four sides rotated
+in one session (step 1 here is the fixed one, without the early break):
+
+| | example | done | p90 done | under 3 s | failed |
+|---|---|---|---|---|---|
+| step 0 | 2.40 ± 0.33 s (median 1.68) | 3.17 ± 0.39 s (median 2.34) | 5.35 s | 73% | 11 (6 timeouts) |
+| step 1 | 2.87 ± 0.54 s (median 1.62) | 3.07 ± 0.54 s (median 1.85) | 5.51 s | 71% | 3 |
+| step 2 | 1.78 ± 0.27 s (median 1.36) | 1.97 ± 0.26 s (median 1.58) | 2.97 s | 91% | 2 |
+| step 2 + Haiku 4.5 | 1.13 ± 0.05 s (median 1.06) | 1.35 ± 0.05 s (median 1.27) | 1.54 s | 100% | 1 |
+
+- Step 0 → 1: no significant difference in session 2's noise (done −0.10 ± 0.67 s); session 1 measured −0.30 s.
+- Step 1 → 2: **example −1.09 ± 0.60 s, done −1.10 ± 0.60 s**, more than the ~0.3 s the CLI's startup alone
+  explains. Inference, not measured separately: on this Mac endpoint security (Kandji, SentinelOne) also checks
+  every launch, and that cost now falls before the word is known.
+- Step 0 → 2 overall: **example −0.62 ± 0.43 s, done −1.20 ± 0.47 s.**
+- Haiku 5.5 → 4.5 (both with step 2): **example −0.65 ± 0.27 s, done −0.63 ± 0.27 s**, and no tail (max 2.6 s
+  against 11.4 s). Its sentences are plainer and some are wrong: 「この野は桜の花が咲きました」,
+  「システムは新しいバージョンへ遷移しました」 (遷移 misused), 「プロジェクトの予定をご確認ですか。了解です。」. Haiku 5.5's
+  are more natural and more business-like (「来週の会議で検討したいと思います」, 「保存すると、画面が遷移します」). Both
+  get 野 wrong. Raw data: [0009-benchmark/](0009-benchmark/); `scripts/bench_compare.py … --words` prints the
+  table of word × model.
+
+Found while implementing:
+
+- `FileHandle.bytes` reads one pipe at a time across the whole app: while one child was quiet, another child's
+  output waited (a child that printed at once was read 2 s late, with even one quiet child). `ChildProcess` reads
+  stdout through a readability handler now (c91d725). This mattered for overlapping calls (entry switches, Ask AI
+  while an example runs), not for the sequential benchmark.
+- Endpoint security holds each launch of a new executable file until it has checked it; with many test fakes
+  starting at once this took seconds. All fakes share one script file now (the suite runs in ~2 s, was ~4 s).
+
 ## Considered and not included
 
 - Sending a second, duplicate request when the first is slow, to cut API spikes: it doubles usage on slow calls.
@@ -188,7 +236,7 @@ Unit tests use Swift Testing with fake `claude` shell scripts, as in `EntrySwitc
 ## Consequences
 
 - With steps 1–2: Add is enabled as soon as the answer is complete, and calls after the first in a panel session
-  skip Claude Code's startup.
+  skip Claude Code's startup (measured above: done 1.2 s sooner on average, 91% under 3 s instead of 73%).
 - While a panel is open, one idle `claude` process (~207 MB) runs. It is gone when the last panel closes.
 - All i+1 calls depend on Claude Code's `--input-format stream-json`. A CLI change there would break every call,
   not just the warm ones. The live suite covers it.

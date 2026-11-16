@@ -231,9 +231,14 @@ if mode in ("on", "ja") and example_ms:
         f"i+1 example:       median {statistics.median(example_ms) / 1000:.1f} s, max {max(example_ms) / 1000:.1f} s, "
         f"under 3 s: {under}/{len(example_ms)}"
     )
+    # Done = the call finished and Add is enabled; with finish-at-result (ADR 0009) it follows the example closely.
+    done_ms = [c["aiDoneMs"] for c in found if c.get("aiDoneMs") is not None]
+    if done_ms:
+        print(f"i+1 done:          median {statistics.median(done_ms) / 1000:.1f} s, max {max(done_ms) / 1000:.1f} s")
     for c in found:
         if c.get("aiExampleMs") is not None:
-            print(f"  {c['name']:14s} {c['aiExampleMs'] / 1000:4.1f} s  {c.get('exampleJa', '')}")
+            done = f"done {c['aiDoneMs'] / 1000:4.1f} s" if c.get("aiDoneMs") is not None else ""
+            print(f"  {c['name']:14s} {c['aiExampleMs'] / 1000:4.1f} s  {done}  {c.get('exampleJa', '')}")
     for c in results.get("askAI", []):
         print(f"  Ask AI {c['text']}: {c.get('askSeconds', 0):.1f} s → {c.get('word') or c.get('aiMessage')} {c.get('meaning', '')}")
 print(f"add: {add.get('word')} → {add.get('result')}; library: {library}")

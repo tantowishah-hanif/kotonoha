@@ -178,6 +178,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
     else { return }
     panels[index].model.cancel()
     panels.remove(at: index)
+    if panels.isEmpty { state.prewarmer.stop() }
   }
 
   @objc func openSettings() {

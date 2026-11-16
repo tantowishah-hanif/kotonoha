@@ -87,6 +87,9 @@ final class PanelModel {
 
   func open(with clipboard: String) {
     copiedText = clipboard.removingEmojiShortcodes
+    if app.settings.aiEnabled, let client = app.claude {
+      app.prewarmer.warm(client: client, knownWords: app.knownWords)
+    }
     lookUp()
   }
 
@@ -290,16 +293,20 @@ final class PanelModel {
         // A sentence that puts the word inside a compound (野 in 野外) or doesn't mark it is rejected; the
         // model gets it right on a second try most of the time, so it is asked once more.
         for _ in 1...Self.exampleAttempts {
-          for try await enrichment in client.enrich(
+          let answer = client.enrich(
             word: word, reading: reading, entry: entry, knownWords: knownWords,
-            needsMeaning: needsMeaning)
-          {
+            needsMeaning: needsMeaning, prepared: app.prewarmer.take())
+          // For the next call; not if AI was turned off while this one ran.
+          if app.settings.aiEnabled { app.prewarmer.warm(client: client, knownWords: knownWords) }
+          for try await enrichment in answer {
             guard !Task.isCancelled, var item = entryAI[id] else { return }
             item.draft.hint = enrichment.hint
             if needsMeaning, !enrichment.meaning.isEmpty {
               item.draft.meaningEn = enrichment.meaning
             }
             // Swap in the AI sentence only once its line is complete, so a half-written sentence never shows.
+            // A rejected one isn't given up on at once: Haiku sometimes writes a corrected EXAMPLE line later in the
+            // same reply (遷移: 3 of 10 replies).
             if enrichment.exampleComplete,
               let sentence = BoldExample.retarget(
                 enrichment.example.ja, word: word, reading: reading)
