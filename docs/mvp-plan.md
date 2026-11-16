@@ -119,6 +119,7 @@ The MVP is built and verified by the unit suite (112 tests), live tests and `scr
 | Dictionary result (AI off) | max 3 ms, median < 1 ms |
 | Duplicate check across Checked decks | max ~200 ms, median ~60 ms |
 | i+1 example (AI on, 4,814 Known words) | median 1.5–1.9 s; 32 of 33 under 3 s across three E2E runs; slowest ~4.5 s |
+| i+1 after [ADR 0009](adr/0009-faster-ai-example.md) (2026-11-16, 4,716 Known words) | example median 1.3–1.4 s, Add enabled (done) median 1.5–1.6 s; 22 of 24 under 3 s across two E2E runs (AI on, Japanese); slowest 4.1 s. Benchmark, 100 calls: done 1.2 ± 0.5 s sooner than before |
 | Ask AI (word not in JMdict, Opus 5.5) | 5–11 s |
 | JMdict coverage of the user's work-vocabulary deck | 97% of words; 67% have a Tatoeba example |
 
