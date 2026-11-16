@@ -300,12 +300,12 @@ final class PanelModel {
               item.draft.meaningEn = enrichment.meaning
             }
             // Swap in the AI sentence only once its line is complete, so a half-written sentence never shows.
-            if enrichment.exampleComplete {
-              // A rejected sentence: ask again now instead of waiting for the translation and hint.
-              guard
-                let sentence = BoldExample.retarget(
-                  enrichment.example.ja, word: word, reading: reading)
-              else { break }
+            // A rejected one isn't given up on at once: Haiku sometimes writes a corrected EXAMPLE line later in the
+            // same reply (遷移: 3 of 10 replies).
+            if enrichment.exampleComplete,
+              let sentence = BoldExample.retarget(
+                enrichment.example.ja, word: word, reading: reading)
+            {
               if item.source != .ai, selectedEntryID == id { metrics.aiExample = .now - start }
               item.draft.example = .init(ja: sentence, en: enrichment.example.en)
               item.source = .ai

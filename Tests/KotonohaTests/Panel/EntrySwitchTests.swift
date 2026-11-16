@@ -19,14 +19,11 @@ import Testing
     return (fake.client, fake)
   }
 
-  /// A stand-in `claude` whose first answer doesn't contain the word (rejected) and later answers do. The
-  /// rejected sentence streams first and the rest of that call takes 20 s more.
+  /// A stand-in `claude` whose first answer doesn't contain the word (rejected) and later answers do.
   private func fakeClaudeRejectedFirst() throws -> (ClaudeCodeClient, FakeClaude) {
     let fake = try FakeClaude(
       """
       if [ "$(wc -l < "$(dirname "$0")/calls.log")" -le 1 ]; then
-        \(FakeClaude.delta("EXAMPLE: 授業を<b>見た</b>。\n"))
-        sleep 20
         \(FakeClaude.result(Self.bad))
       else
         \(FakeClaude.result(Self.good))
@@ -39,11 +36,27 @@ import Testing
     let (client, fake) = try fakeClaudeRejectedFirst()
     let m = try model(client)
     m.open(with: "生物")
-    // Asked again as soon as the rejected sentence is complete, not after the rest of that call (20 s).
-    #expect(await eventually(timeout: .seconds(10)) { m.ai == .done })
+    #expect(await eventually(timeout: .seconds(5)) { m.ai == .done })
     #expect(m.exampleSource == .ai)
     #expect(m.draft?.example.ja == "<b>生物</b>を見た。")
     #expect(fake.calls == 2)
+  }
+
+  /// Haiku sometimes rejects its own first sentence (移行 for 遷移) and writes a corrected EXAMPLE line in the
+  /// same reply: that one is used, without a second call.
+  @Test func aSentenceCorrectedLaterInTheSameReplyIsUsed() async throws {
+    let fake = try FakeClaude(
+      """
+      \(FakeClaude.delta("EXAMPLE: 授業を<b>見た</b>。\n"))
+      \(FakeClaude.delta("EXAMPLE: <b>生物</b>を見た。\nTRANSLATION: I saw it.\nHINT: h"))
+      \(FakeClaude.result("EXAMPLE: 授業を<b>見た</b>。\n" + Self.good))
+      """)
+    let m = try model(fake.client)
+    m.open(with: "生物")
+    #expect(await eventually(timeout: .seconds(5)) { m.ai == .done })
+    #expect(m.exampleSource == .ai)
+    #expect(m.draft?.example.ja == "<b>生物</b>を見た。")
+    #expect(fake.calls == 1)
   }
 
   private func model(_ client: ClaudeCodeClient) throws -> PanelModel {
