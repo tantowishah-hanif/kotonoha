@@ -44,22 +44,62 @@ final class ChildProcess: @unchecked Sendable {
   }
 
   /// Launches the process; its stdout, line by line.
-  func lines() throws -> AsyncLineSequence<FileHandle.AsyncBytes> {
+  func lines() throws -> AsyncStream<String> {
     try start()
-    return stdout.fileHandleForReading.bytes.lines
+    let (lines, continuation) = AsyncStream<String>.makeStream()
+    let pending = OSAllocatedUnfairLock(initialState: Data())
+    readStdout { chunk in
+      let complete = pending.withLock { buffer -> [String] in
+        buffer.append(chunk)
+        var complete: [String] = []
+        while let newline = buffer.firstIndex(of: UInt8(ascii: "\n")) {
+          complete.append(String(decoding: buffer[..<newline], as: UTF8.self))
+          buffer.removeSubrange(...newline)
+        }
+        return complete
+      }
+      complete.forEach { continuation.yield($0) }
+    } end: {
+      let rest = pending.withLock { $0 }
+      if !rest.isEmpty { continuation.yield(String(decoding: rest, as: UTF8.self)) }
+      continuation.finish()
+    }
+    return lines
   }
 
   /// Runs the process to the end; its whole stdout. Cancelling the calling task terminates it.
   func output() async throws -> (Data, Exit) {
     try await withTaskCancellationHandler {
       try start()
-      var data = Data()
-      for try await byte in stdout.fileHandleForReading.bytes { data.append(byte) }
+      let collected = OSAllocatedUnfairLock(initialState: Data())
+      let data = await withCheckedContinuation { continuation in
+        readStdout { chunk in
+          collected.withLock { $0.append(chunk) }
+        } end: {
+          continuation.resume(returning: collected.withLock { $0 })
+        }
+      }
       let exit = await exit()
       try Task.checkCancellation()
       return (data, exit)
     } onCancel: {
       terminate()
+    }
+  }
+
+  /// Through a readability handler, not `FileHandle.bytes`: those reads are serialized app-wide, so one quiet
+  /// child held up every other child's output (measured: a child that printed at once was read 2 s later).
+  private func readStdout(
+    _ chunk: @escaping @Sendable (Data) -> Void, end: @escaping @Sendable () -> Void
+  ) {
+    stdout.fileHandleForReading.readabilityHandler = { handle in
+      let data = handle.availableData
+      if data.isEmpty {
+        handle.readabilityHandler = nil
+        end()
+      } else {
+        chunk(data)
+      }
     }
   }
 
