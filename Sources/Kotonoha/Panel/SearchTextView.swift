@@ -56,6 +56,8 @@ struct SearchTextView: NSViewRepresentable {
     // Don't overwrite while the input method is composing (marked text), or edits would be lost.
     if textView.string != text, !textView.hasMarkedText() {
       textView.string = text
+      // The earlier typing's undo steps point at text that's gone: ⌘Z would throw or splice in old text.
+      textView.undoManager?.removeAllActions()
     }
   }
 
