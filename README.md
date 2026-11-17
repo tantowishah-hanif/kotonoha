@@ -8,13 +8,14 @@ A macOS menu bar app for learning work Japanese. Copy a word anywhere, press **�
 - **Optional AI (off by default).** Turn it on in Settings and Claude, through your own Claude Code login, writes an **i+1 example** using only words you already study in Anki, plus a hint for EN→JP cards. Measured: about 1–2 s per example (median 1.4 s; occasionally around 4 s). You don't need an API key.
 - **No duplicates.** Before adding, Kotonoha checks the Anki decks you choose, new cards included.
 - **Sentences too.** Copy a sentence and Kotonoha lists its words (found on your Mac; the sentence is never sent or saved). Click a word to read its meaning and example right there; each word is tagged New, Known, already in Anki, or Not in dictionary (katakana words JMdict doesn't have, such as デモテナント; these reach Claude only if you click Ask AI). Sentences over 300 characters aren't listed; copy a shorter part.
+- **Text you can't copy.** Press **⌥⇧Space** to freeze the screen under the pointer, then drag a box around Japanese text in a meeting, a shared screen or a video. Kotonoha reads it on your Mac and looks it up as if you had copied it. Horizontal text only.
 - **History.** Every word you look up is kept on your Mac, so reopening one is instant with no Claude call (switch off in Settings).
 - **English or Japanese.** The interface follows your Mac's language, and explanations can be in Japanese (日本語で説明): Japanese definitions from Japanese Wiktionary on your Mac, with or without AI.
-- **Only the word leaves your Mac, and only with AI on.** Sentences never reach Claude: they are split into words on your Mac. Claude receives only the Word and its dictionary entry. Words that aren't in the dictionary, such as client or project names, are never sent without a click.
+- **Only the word leaves your Mac, and only with AI on.** Sentences never reach Claude: they are split into words on your Mac. Claude receives only the Word and its dictionary entry. Words that aren't in the dictionary, such as client or project names, are never sent without a click. Screen lookup's screenshot stays in memory, is read on your Mac, and is never saved or sent.
 
 ## Installation
 
-You need macOS 14 or later. Setup takes about 10 minutes. Steps 1–3 are required. Step 4 is only needed for AI examples, and step 5 only for sentence translation.
+You need macOS 14 or later. Setup takes about 10 minutes. Steps 1–3 are required. Step 4 is only needed for AI examples, step 5 only for sentence translation, and step 6 only for Screen lookup.
 
 ### 1. Install Command Line Tools
 
@@ -95,6 +96,16 @@ With AI on, Kotonoha starts one `claude` process ahead of time while any panel i
 
 Sentence translation needs macOS 26. Download Japanese and English once in **System Settings → General → Language & Region → Translation Languages**. Translation runs on your Mac, and sentences are never sent to AI.
 
+### 6. Optional: Screen lookup
+
+Screen lookup (⌥⇧Space) reads text you can't copy, such as words in a meeting or a video. It needs macOS's Screen Recording permission:
+
+1. Open **System Settings → Privacy & Security → Screen & System Audio Recording** (on macOS 14: **Screen Recording**). Pressing ⌥⇧Space the first time also asks.
+2. Turn on **Kotonoha**.
+3. Quit Kotonoha from the menu bar and open it again. macOS applies the permission only after a restart.
+
+The screenshot stays in memory and the text is read on your Mac. Nothing is saved or sent. The permission survives updates because the app is always signed with your "Kotonoha Local" certificate.
+
 ### Updating
 
 - **Update the app:** `git pull && scripts/install.sh`
@@ -127,6 +138,7 @@ Press **⌘,** to open Settings, go to the **AI** section and turn on **Use AI f
 | Shortcut | Action |
 |---|---|
 | ⌥Space | Open the panel with the copied word (works even when the dictionary icon is hidden under the notch) |
+| ⌥⇧Space | Screen lookup: freeze the display under the pointer and drag a box around text to look it up (Esc or right-click cancels; needs step 6) |
 | ⌘Return | Add to Anki |
 | ⌘Y | History: every word you looked up; reopen, delete, clear (also in the menu bar menu) |
 | ⌘L | Library: search, edit, add the EN→JP card, delete (also in the menu bar menu) |
