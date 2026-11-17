@@ -5,8 +5,12 @@ A personal tool that turns a single copied Japanese word into a business-Japanes
 ## Input
 
 **Copied text**:
-Whatever the user copied and brought into the panel, before it becomes a Word.
-_Avoid_: Input word, query
+Whatever the user copied, or Screen lookup recognized on screen, and brought into the panel, before it becomes a Word. Both are handled the same way.
+_Avoid_: Input word, query, OCR text
+
+**Screen lookup**:
+Reading text that can't be copied (a meeting, a shared screen, a video) from a frozen picture of the screen: the user drags a box around it, and the text recognized on this Mac becomes Copied text. The picture is kept only in memory, never saved or sent.
+_Avoid_: OCR, screenshot, screen capture (as a feature name)
 
 **Word**:
 The JMdict headword a note is about, found from the Copied text (`検討させていただきます` → `検討`). Identified together with its Reading.
