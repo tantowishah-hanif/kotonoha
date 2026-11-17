@@ -66,7 +66,8 @@ was launched earlier and sends now. Both use the same code path.
     wait.
   - `send(_:)` writes and ignores write errors; stdout and the exit status decide the outcome. stdin is not closed:
     the process is terminated at `result` (step 1).
-  - `isAlive`: started, not exited, not terminated.
+  - `isAlive`: not exited and not terminated. It is also true before the launch finishes, because `prepareEnrich`
+    launches the process detached.
 - `ClaudeCodeClient`:
   - `Prepared` (process, executable, system prompt, launch time) and `prepareEnrich(knownWords:)`. Nothing about
     any Word is sent until a message is written; the Known-word system prompt only goes out with that message. The
@@ -107,7 +108,7 @@ handful of words can't separate a 0.3 s gain from API noise: about 1 in 5 calls 
 hits an API spike.
 
 **Harness.** A new opt-in suite `Tests/KotonohaTests/Live/AILatencyBenchmark.swift` runs only with
-`KOTONOHA_BENCH=1`. It is separate from `KOTONOHA_LIVE` because it makes ~100 Claude calls per run.
+`KOTONOHA_BENCH=1`. It is separate from `KOTONOHA_LIVE` because it makes ~50 Claude calls per run (10 words × 5 rounds, plus a warm-up).
 
 - Fixed list of 10 dictionary words: 共有, 確認, 対応, 了解, 検討, 稟議, 生物, 野, 見積もり, 遷移 (遷移 reliably
   triggers thinking).
@@ -120,7 +121,8 @@ hits an API spike.
   between words.
 - One warm-up call first, then discarded, so a cold prompt cache doesn't count against whichever side runs first.
 - `KOTONOHA_BENCH_ROUNDS` sets the rounds (default 5). `KOTONOHA_BENCH_LABEL` names the output file.
-- Each call appends one JSON line to `/tmp/kotonoha-bench/<label>.jsonl`: word, round, `exampleMs`, `doneMs`, failed.
+- Each call appends one JSON line to `/tmp/kotonoha-bench/<label>.jsonl`: word, round, model, `exampleMs`, `doneMs`,
+  failed, error, and the AI example sentence (used by `bench_compare.py --words`).
 
 **Comparison.** `scripts/bench_compare.py before.jsonl after.jsonl` prints, for example time and done time on each
 side:
@@ -188,7 +190,7 @@ difference. "Example" is when the sentence shows; "done" is when Add is enabled.
 
 Session 1 (afternoon, quiet API), step 0 vs step 1 as first written (with the early break):
 
-| | example | done | under 3 s | failed |
+| | example | done | example under 3 s | failed |
 |---|---|---|---|---|
 | step 0 | 1.53 ± 0.19 s (median 1.20) | 1.89 ± 0.18 s (median 1.61) | 91% | 3 |
 | step 1 | 1.38 ± 0.13 s (median 1.19) | 1.59 ± 0.12 s (median 1.44) | 97% | 7 |
@@ -197,7 +199,7 @@ Session 1 (afternoon, quiet API), step 0 vs step 1 as first written (with the ea
 Session 2 (evening, noisy API: tails up to 17 s, 6 of step 0's calls timed out at 30 s), all four sides rotated
 in one session (step 1 here is the fixed one, without the early break):
 
-| | example | done | p90 done | under 3 s | failed |
+| | example | done | p90 done | example under 3 s | failed |
 |---|---|---|---|---|---|
 | step 0 | 2.40 ± 0.33 s (median 1.68) | 3.17 ± 0.39 s (median 2.34) | 5.35 s | 73% | 11 (6 timeouts) |
 | step 1 | 2.87 ± 0.54 s (median 1.62) | 3.07 ± 0.54 s (median 1.85) | 5.51 s | 71% | 3 |
@@ -236,7 +238,8 @@ Found while implementing:
 ## Consequences
 
 - With steps 1–2: Add is enabled as soon as the answer is complete, and calls after the first in a panel session
-  skip Claude Code's startup (measured above: done 1.2 s sooner on average, 91% under 3 s instead of 73%).
+  skip Claude Code's startup (measured above: done 1.2 s sooner on average; done under 3 s 91% instead of 71%, example under 3 s 91%
+  instead of 73%).
 - While a panel is open, one idle `claude` process (~207 MB) runs. It is gone when the last panel closes.
 - All i+1 calls depend on Claude Code's `--input-format stream-json`. A CLI change there would break every call,
   not just the warm ones. The live suite covers it.

@@ -14,6 +14,6 @@ The goal was speed. Even with only the explanation fields written by AI, the pan
 
 - Words with no Tatoeba sentence get no Example unless AI is on. Coverage for business vocabulary hasn't been measured yet.
 - EN→JP cards are opt-in, because without an AI Hint they can be ambiguous.
-- The i+1 call sends the Known-word list (about 3,500 words for this user) with each request. It is slower than plain enrichment, mitigated by prompt caching or a subset (unmeasured).
+- The i+1 call sends the Known-word list (about 3,500 words for this user) with each request. It is slower than plain enrichment. The list goes in a sorted, fixed system prompt so Claude caches it; a random 1,000-word subset saved only ~0.1 s, so the full list is kept (both measured in ADR 0009).
 - The note type keeps its old unused fields; only its templates change.
 - ADR 0002 still holds for facts (JMdict first). This ADR narrows what AI does.
