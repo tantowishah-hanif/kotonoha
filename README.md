@@ -1,5 +1,7 @@
 # Kotonoha
 
+![Copy a word, press ⌥Space: the dictionary entry appears at once, AI writes an i+1 example, and one click adds the card to Anki](docs/media/kotonoha-demo.gif)
+
 A macOS menu bar app for learning work Japanese. Copy a word anywhere, press **⌥Space**, and Kotonoha shows the dictionary entry and an example sentence instantly. One click adds a minimal Anki card.
 
 - **Instant and offline by default.** Word, Reading, Meaning and politeness level come from JMdict, and the example sentence from Tatoeba, all stored on your Mac. Measured: under 3 ms per lookup.
