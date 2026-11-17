@@ -1,7 +1,7 @@
 #!/bin/bash
 # Creates a self-signed "Kotonoha Local" code-signing identity in the login keychain (once).
-# Why: macOS ties the Accessibility permission to the app's signature. Ad-hoc signatures change with every
-# build, so each reinstall would silently drop the permission; a stable local identity keeps it.
+# Why: macOS ties the login item and other per-app records to the app's signature. Ad-hoc signatures change
+# with every build, so each reinstall would look like a new app; a stable local identity keeps them.
 # The key never leaves the keychain: the temporary files are deleted, nothing is written to the repo.
 set -euo pipefail
 

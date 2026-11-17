@@ -35,11 +35,11 @@ _Avoid_: Filter, sanitizer
 ## Explanation
 
 **Explanation**:
-The fields shown for a Word before it is added to Anki: facts from the Dictionary entry, an Example, and Claude's Enrichment when AI is on.
+The fields shown for a Word before it is added to Anki: facts from the Dictionary entry, an Example, and Claude's Enrichment when AI is on. For a Word not in the dictionary, Claude writes the whole Explanation, only after the user clicks "Ask AI" (AI on).
 _Avoid_: Result, definition, response
 
 **Known word**:
-A word the user already studies in Anki: the word field of a started card in a known-word deck, or any card in a deck marked "treat all as known".
+A word the user already studies in Anki: the word field of a started card in a deck whose Known words mode is "Started cards", or of any card in a deck set to "All cards" (Settings → Decks).
 _Avoid_: Learned word, vocabulary list
 
 **i+1 example**:
@@ -51,7 +51,7 @@ An Anki deck searched for duplicates before adding. Every card in it counts, rev
 _Avoid_: Duplicate deck, excluded deck
 
 **Enrichment**:
-The part of an Explanation that Claude writes for a Dictionary entry when AI is on: the i+1 example, and the Hint when EN→JP is ticked.
+The part of an Explanation that Claude writes for a Dictionary entry when AI is on: the i+1 example and the Hint (shown in the panel only when EN→JP is ticked), plus, in the Japanese Explanation language, the Meaning for a word Japanese Wiktionary lacks.
 _Avoid_: AI result, generation
 
 **Reading**:
@@ -59,7 +59,7 @@ The kana pronunciation of the Word. Two Words with the same spelling and differe
 _Avoid_: Yomikata, furigana, kana
 
 **Meaning**:
-What the Word means: the English gloss from the Dictionary entry's top senses, or, in the Japanese Explanation language, its Japanese definition from Japanese Wiktionary (written by Claude only for a word Wiktionary lacks, with AI on).
+What the Word means: the English gloss from the Dictionary entry's top senses, or, in the Japanese Explanation language, its Japanese definition from Japanese Wiktionary. For a word Wiktionary lacks, Claude writes one when AI is on; otherwise, or until Claude's arrives, the English gloss is used, with a note in the panel that it is English.
 _Avoid_: Translation, definition
 
 **Explanation language**:
@@ -75,13 +75,13 @@ Where the Word sits on the politeness scale: Casual, Neutral, Polite, Humble (�
 _Avoid_: Register, keigo level
 
 **Example**:
-One Japanese sentence using the Word (shown in bold, in whatever form the sentence uses), paired with its English translation. From Tatoeba, or an i+1 example when AI is on.
+One Japanese sentence using the Word (shown in bold, in whatever form the sentence uses), paired with its English translation. From Tatoeba, an i+1 example when AI is on, or, for a Word not in the dictionary, part of the Explanation Claude writes on "Ask AI".
 _Avoid_: Sample sentence
 
 ## Records
 
 **History**:
-Every Word the user has looked up, with its finished Explanation, kept on the Mac so a repeat lookup needs no Claude call. Not the same as the Library.
+The Words the user has looked up (not those opened from an extracted sentence), with their finished Explanation, kept on the Mac so a repeat lookup needs no Claude call. Turned off with "Keep history" in Settings. Not the same as the Library.
 _Avoid_: Cache, recent words, log
 
 ## Anki

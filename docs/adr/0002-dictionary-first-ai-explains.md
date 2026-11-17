@@ -15,5 +15,5 @@ Word, Reading, Meaning, part of speech and Formality level come from a local JMd
 ## Consequences
 
 - Kotonoha depends on a 93 MB dictionary file that `scripts/install.sh` downloads. JMdict and JMnedict are CC BY-SA 4.0 (EDRDG) and must stay credited.
-- Words missing from JMdict (company jargon, new loanwords, names) get no automatic explanation. "Ask AI anyway" falls back to the full-AI path. It never runs on its own, so unknown words, which is where client and project names end up, aren't sent without a click.
+- Words missing from JMdict (company jargon, new loanwords, names) get no automatic explanation. "Ask AI" (or "Ask AI about 「…」" for a phrase in a sentence) falls back to the full-AI path. It never runs on its own, so unknown words, which is where client and project names end up, aren't sent without a click.
 - The Word is the JMdict headword (`検討`, not `検討する`), found by exact match, a small de-inflector, and a dictionary-prefix-plus-hiragana rule.

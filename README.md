@@ -7,10 +7,10 @@ A macOS menu bar app for learning work Japanese. Copy a word anywhere, press **�
 - **Instant and offline by default.** Word, Reading, Meaning and politeness level come from JMdict, and the example sentence from Tatoeba, all stored on your Mac. Measured: under 3 ms per lookup.
 - **Optional AI (off by default).** Turn it on in Settings and Claude, through your own Claude Code login, writes an **i+1 example** using only words you already study in Anki, plus a hint for EN→JP cards. Measured: about 1–2 s per example (median 1.4 s; occasionally around 4 s). You don't need an API key.
 - **No duplicates.** Before adding, Kotonoha checks the Anki decks you choose, new cards included.
-- **Sentences too.** Copy a sentence and Kotonoha lists its words (found on your Mac; the sentence is never sent or saved). Click a word to read its meaning and example right there; each word is tagged New, Known or already in Anki.
+- **Sentences too.** Copy a sentence and Kotonoha lists its words (found on your Mac; the sentence is never sent or saved). Click a word to read its meaning and example right there; each word is tagged New, Known, already in Anki, or Not in dictionary (katakana words JMdict doesn't have, such as デモテナント; these reach Claude only if you click Ask AI). Sentences over 300 characters aren't listed; copy a shorter part.
 - **History.** Every word you look up is kept on your Mac, so reopening one is instant with no Claude call (switch off in Settings).
 - **English or Japanese.** The interface follows your Mac's language, and explanations can be in Japanese (日本語で説明): Japanese definitions from Japanese Wiktionary on your Mac, with or without AI.
-- **Only the word leaves your Mac, and only with AI on.** Sentences are blocked before anything is looked up. Claude receives only the Word and its dictionary entry. Words that aren't in the dictionary, such as client or project names, are never sent without a click.
+- **Only the word leaves your Mac, and only with AI on.** Sentences never reach Claude: they are split into words on your Mac. Claude receives only the Word and its dictionary entry. Words that aren't in the dictionary, such as client or project names, are never sent without a click.
 
 ## Installation
 
@@ -57,7 +57,7 @@ Kotonoha adds cards through **AnkiConnect**, a free Anki add-on. Without it, loo
    ```
 
 4. Quit Anki (⌘Q) and open it again. Add-ons only start after a restart.
-5. Press **⌥Space** to open Kotonoha. If the orange "Anki isn't running…" line is gone from the footer, Anki is connected.
+5. Open Settings (⌘,), or copy a Japanese word such as `会議` and press **⌥Space**: Kotonoha checks Anki again then. If the orange "Anki isn't running…" line is gone from the footer, Anki is connected.
 
 **Keep Anki open whenever you add cards.** Kotonoha talks to Anki only while Anki is running. On first connection, Kotonoha creates the `Japanese::Kotonoha` deck and the `Kotoba (JP⇄EN)` note type. It never changes your other decks or cards.
 
@@ -87,7 +87,9 @@ AI is **off by default**, and Kotonoha works fully without it. With AI on, Claud
 2. Run `claude` once and log in when your browser opens. Then type `/exit`.
 3. Turn AI on in Kotonoha (see [Turn on AI](#turn-on-ai) under Usage).
 
-Kotonoha finds `claude` on its own, including installs through npm, nvm or Homebrew. If the footer says "Claude Code not found" or "isn't logged in", repeat step 2. Then reopen Settings (⌘,) so Kotonoha checks again.
+Kotonoha finds `claude` on its own, including installs through npm, nvm or Homebrew. If the footer says "Claude Code not found", repeat steps 1–2; if it says "isn't logged in", repeat step 2. Then make Kotonoha check again: in Settings (⌘,) turn **Use AI for i+1 examples** off and on, or quit Kotonoha from the menu bar and open it again.
+
+With AI on, Kotonoha starts one `claude` process ahead of time while any panel is open, so the example appears sooner. It waits idle (about 200 MB of memory) and gets a Word only when an example is requested. It stops when the last panel closes or AI is turned off.
 
 ### 5. Optional: sentence translation
 
@@ -118,7 +120,7 @@ Press **⌘,** to open Settings, go to the **AI** section and turn on **Use AI f
 2. Press **⌥Space**. The panel shows the dictionary result right away, with an example sentence (with AI on, see below). You can also type or paste in the panel's search field: it looks up as you type, grows to 3 lines for long sentences (then scrolls), and Shift-Return adds a line break. With AI on, the example area shows progress until the i+1 example arrives (usually within a few seconds); if AI fails, the dictionary example is shown instead. The tag says which one you're seeing, and **Regenerate** asks for a new one.
 3. If the word has several entries (`生物`: せいぶつ / なまもの), pick the one you mean.
 4. Choose **JP→EN** (default) and/or **EN→JP**, then click **Add to Anki** (⌘Return). Esc closes the panel.
-5. A sentence or phrase shows its English translation (made on this Mac) and the dictionary words in it. Click a word to read its meanings and example in the Word preview below the list, without opening anything (or press Tab, then ↑/↓). To open a word in its own panel (to add it to Anki), click its ↗ or **Open in panel**, or press Return.
+5. A sentence or phrase shows its English translation (made on this Mac) and the words in it (katakana words that aren't in the dictionary are tagged Not in dictionary). Click a word to read its meanings and example in the Word preview below the list, without opening anything (or press Tab, then ↑/↓). To open a word in its own panel (to add it to Anki), click its ↗ or **Open in panel**, or press Return.
 6. Kotonoha opens at login (turned on at first launch; switch it off in Settings → General → Open at login). At login it stays in the menu bar without opening a panel.
 7. Each new word opens a new panel on top of the last one, so earlier explanations stay readable (up to 5; the same word brings its panel back). "Close All Panels" is in the menu bar menu (dictionary icon).
 
@@ -128,7 +130,7 @@ Press **⌘,** to open Settings, go to the **AI** section and turn on **Use AI f
 | ⌘Return | Add to Anki |
 | ⌘Y | History: every word you looked up; reopen, delete, clear (also in the menu bar menu) |
 | ⌘L | Library: search, edit, add the EN→JP card, delete (also in the menu bar menu) |
-| ⌘, | Settings: app language, hide example translations (⌘T reveals), AI on/off, explanation language, history, which decks to check for duplicates, which count as known words, the word field per note type |
+| ⌘, | Settings: app language, open at login, hide example translations (⌘T reveals), AI on/off, explanation language, Known-word refresh, history, Kotonoha deck, which decks to check for duplicates, which count as known words, the word field per note type |
 
 Cards go to the `Japanese::Kotonoha` deck with the `Kotoba (JP⇄EN)` note type, which Kotonoha creates (or updates) on launch. To use another deck, open Settings → Kotonoha deck, pick a group and a name, and click Move: Kotonoha's own cards move there (with their review history); other cards and decks are never changed, and the old deck is removed only if Kotonoha created it and it's left empty. The card shows Word, Reading, politeness level, Meaning, and the Example with its translation behind "Show translation".
 
@@ -137,6 +139,7 @@ Cards go to the `Japanese::Kotonoha` deck with the `Kotoba (JP⇄EN)` note type,
 - `scripts/test.sh`: unit tests (fixture dictionary, no network).
 - `KOTONOHA_LIVE=1 scripts/test.sh --filter Live`: real dictionary, real Anki (read-only), real Claude Code, with timings.
 - `scripts/e2e.sh`: end-to-end run through the real app windows with AI off, AI on, Japanese mode, and Anki unreachable. It uses a throwaway `Kotonoha E2E` deck that is deleted afterwards, checks every result, prints timings, and writes window snapshots to `/tmp/kotonoha-e2e/`.
+- `KOTONOHA_BENCH=1 KOTONOHA_BENCH_LABEL=before scripts/test.sh --filter AILatencyBenchmark`: AI i+1 latency benchmark with real Claude Code (about 50 Claude calls; `KOTONOHA_BENCH_ROUNDS`, default 5, sets the rounds). Each run is written to `/tmp/kotonoha-bench/<label>.jsonl`. Compare two runs with `python3 scripts/bench_compare.py before.jsonl after.jsonl [--words]` (ADR 0009).
 
 ## Data and licenses
 
