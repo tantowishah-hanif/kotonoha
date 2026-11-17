@@ -49,6 +49,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
 
   func applicationDidFinishLaunching(_ notification: Notification) {
     L10n.settings = settings
+    NSApp.mainMenu = MainMenu.make()
     // On a full menu bar a new item lands at the far left, under the MacBook notch. Start it near the right
     // instead (undocumented macOS key: distance from the right edge; ⌘-dragging the icon overwrites it).
     let positionKey = "NSStatusItem Preferred Position Kotonoha"

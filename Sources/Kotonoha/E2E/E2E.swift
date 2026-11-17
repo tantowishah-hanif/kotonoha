@@ -1,4 +1,5 @@
 import AppKit
+import Carbon.HIToolbox
 
 /// End-to-end run through the real windows, started with `-E2EOutput <dir>` (see scripts/e2e.sh).
 /// Writes results.json plus PNG snapshots of the app's own windows, then quits.
@@ -77,6 +78,7 @@ enum E2E {
       }
       results["cases"] = caseResults
       results["composing"] = await composingFlow(app, output: output)
+      results["editShortcuts"] = await editShortcutsFlow(app)
       if app.settings.aiEnabled {
         results["askAI"] = await askAIFlow(app, output: output)
         results["entrySwitch"] = await entrySwitchFlow(app, output: output)
@@ -134,6 +136,87 @@ enum E2E {
       replacementRange: NSRange(location: NSNotFound, length: 0))
     try? await Task.sleep(for: .milliseconds(300))
     result["placeholderAfterCancel"] = model.showsPlaceholder
+    app.closeAllPanels()
+    return result
+  }
+
+  /// ⌘A, ⌘C, ⌘Z and ⌘V in the search box, and ⌘Z after the Clear button, sent as key events so they take the user's route (window, then the
+  /// main menu's Edit items). The user's clipboard is put back afterwards.
+  private static func editShortcutsFlow(_ app: AppDelegate) async -> [String: Any] {
+    let text = "会議を確認しました"
+    app.showPanel(text: text)
+    await settle(front(app).model)
+    let (window, model) = front(app)
+    guard let textView = composingTextView(in: window.contentView) else {
+      return ["error": "search box not found"]
+    }
+    window.makeFirstResponder(textView)
+    textView.setSelectedRange(NSRange(location: 0, length: 0))
+
+    let pasteboard = NSPasteboard.general
+    let saved = (pasteboard.pasteboardItems ?? []).map { item in
+      let copy = NSPasteboardItem()
+      for type in item.types {
+        if let data = item.data(forType: type) { copy.setData(data, forType: type) }
+      }
+      return copy
+    }
+    pasteboard.clearContents()
+    var ownChange = pasteboard.changeCount
+    defer {
+      // Unless something else was copied meanwhile, which must not be overwritten.
+      if pasteboard.changeCount == ownChange {
+        pasteboard.clearContents()
+        pasteboard.writeObjects(saved)
+      }
+    }
+
+    var result: [String: Any] = ["text": text]
+    var activeThroughout = true
+    func press(_ key: String, _ keyCode: Int, _ modifiers: NSEvent.ModifierFlags = []) async {
+      // Key presses only reach the active app: if another app took focus mid-run, take it back first.
+      if !NSApp.isActive || !window.isKeyWindow {
+        // A plain activate() is only a request on macOS 14+; ask on behalf of the frontmost app instead.
+        if let frontmost = NSWorkspace.shared.frontmostApplication {
+          NSRunningApplication.current.activate(from: frontmost)
+        }
+        NSApp.activate()
+        window.makeKeyAndOrderFront(nil)
+        activeThroughout =
+          await waitUntil(timeout: 5) { NSApp.isActive && window.isKeyWindow } && activeThroughout
+      }
+      for type in [NSEvent.EventType.keyDown, .keyUp] {
+        guard
+          let event = NSEvent.keyEvent(
+            with: type, location: .zero, modifierFlags: modifiers,
+            timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber,
+            context: nil, characters: key, charactersIgnoringModifiers: key, isARepeat: false,
+            keyCode: UInt16(keyCode))
+        else { continue }
+        NSApp.sendEvent(event)
+      }
+      try? await Task.sleep(for: .milliseconds(300))
+    }
+    await press("a", kVK_ANSI_A, .command)
+    result["selectedAfterSelectAll"] = textView.selectedRange().length
+    await press("c", kVK_ANSI_C, .command)
+    ownChange = pasteboard.changeCount
+    result["copied"] = pasteboard.string(forType: .string) ?? ""
+    await press("\u{7F}", kVK_Delete)
+    result["afterDelete"] = model.copiedText
+    await press("z", kVK_ANSI_Z, .command)
+    result["afterUndo"] = model.copiedText
+    await press("a", kVK_ANSI_A, .command)
+    await press("\u{7F}", kVK_Delete)
+    await press("v", kVK_ANSI_V, .command)
+    result["afterPaste"] = model.copiedText
+    // Text the app replaces itself (the Clear button) leaves nothing stale for ⌘Z to undo.
+    textView.insertText("会議", replacementRange: textView.selectedRange())
+    model.clearSearch()
+    try? await Task.sleep(for: .milliseconds(300))
+    await press("z", kVK_ANSI_Z, .command)
+    result["undoAfterClear"] = model.copiedText
+    result["activeThroughout"] = activeThroughout
     app.closeAllPanels()
     return result
   }

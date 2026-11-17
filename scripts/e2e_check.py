@@ -60,6 +60,19 @@ check(composing.get("placeholderWhileComposing") is False, f"composing: placehol
 check(composing.get("textWhileComposing") == "", "composing: marked text isn't looked up before it's committed")
 check(composing.get("placeholderAfterCancel") is True, "composing: placeholder back after cancelling")
 
+# Edit menu shortcuts in the search box: ⌘A selects everything, ⌘C copies, ⌫ clears, ⌘Z undoes that, ⌘V pastes.
+edit = results.get("editShortcuts", {})
+edit_text = edit.get("text", "")
+if edit.get("activeThroughout") is not True:
+    check(False, f"edit shortcuts not tested: another app kept focus, so key presses couldn't reach Kotonoha ({edit})")
+else:
+    check(bool(edit_text) and edit.get("selectedAfterSelectAll") == len(edit_text), f"⌘A selects the whole search box ({edit})")
+    check(edit.get("copied") == edit_text, f"⌘C copies the selection ({edit})")
+    check(edit.get("afterDelete") == "", f"⌘A then ⌫ clears the search box ({edit})")
+    check(edit.get("afterUndo") == edit_text, f"⌘Z brings the cleared text back ({edit})")
+    check(edit.get("afterPaste") == edit_text, f"⌘V pastes into the cleared search box ({edit})")
+    check(edit.get("undoAfterClear") == "", f"⌘Z after the Clear button leaves the box empty, with no stale undo ({edit})")
+
 # Dictionary results.
 check(case("inflected").get("word") == "検討", "検討させていただきます → 検討")
 check(case("humble").get("word") == "伺う", "伺いました → 伺う")
