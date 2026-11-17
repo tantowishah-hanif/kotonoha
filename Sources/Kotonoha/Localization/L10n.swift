@@ -74,6 +74,7 @@ enum L10n {
     "Dictionary: JMdict and JMnedict © EDRDG (CC BY-SA 4.0). Example sentences: Tatoeba (CC BY 2.0 FR).":
       "辞書：JMdict・JMnedict © EDRDG（CC BY-SA 4.0）。例文：Tatoeba（CC BY 2.0 FR）。",
     "Directions": "カードの向き",
+    "Drag over the text to look up · Esc to cancel": "調べる文字をドラッグで囲む・Esc でキャンセル",
     "EN→JP card": "英→日カード",
     "EN→JP hint": "英→日ヒント",
     "EN→JP hint: %@": "英→日ヒント：%@",
