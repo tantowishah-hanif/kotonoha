@@ -71,10 +71,17 @@ final class ScreenLookup {
   private func recognize(_ image: CGImage) async {
     do {
       let text = try await TextRecognizer.recognize(image)
-      openPanel(text, text.isEmpty ? .message(tr("No text found in the selection.")) : nil)
+      openPanel(text, text.isEmpty ? .message(Self.nothingFound(in: image)) : nil)
     } catch is CancellationError {
     } catch {
       openPanel("", .message(userMessage(error)))
     }
+  }
+
+  /// Vision reads only horizontal lines, so a tall, narrow selection is most likely a vertical (縦書き) column.
+  private static func nothingFound(in image: CGImage) -> String {
+    image.height > image.width * 2
+      ? tr("No horizontal text found. Vertical text can't be read.")
+      : tr("No text found in the selection.")
   }
 }

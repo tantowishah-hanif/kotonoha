@@ -68,6 +68,18 @@ struct ScreenLookupTests {
       fake.opened == [Opened(text: "", notice: .message(tr("No text found in the selection.")))])
   }
 
+  @Test func tallSelectionWithoutTextSaysVerticalTextCantBeRead() async throws {
+    let column = try #require(TextImage.render(["", ""], width: 60))
+    #expect(column.height > column.width * 2)
+    let task = try #require(lookup.lookUp(in: column))
+    await task.value
+    #expect(
+      fake.opened == [
+        Opened(
+          text: "", notice: .message(tr("No horizontal text found. Vertical text can't be read.")))
+      ])
+  }
+
   @Test func secondTriggerIsIgnoredWhileOneRuns() async throws {
     let image = try #require(TextImage.render(["会議"]))
     let first = try #require(lookup.lookUp(in: image))

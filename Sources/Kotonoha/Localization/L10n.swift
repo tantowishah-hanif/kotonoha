@@ -221,6 +221,7 @@ enum L10n {
     "Screen lookup needs the Screen Recording permission. Turn on Kotonoha under Screen Recording in System Settings → Privacy & Security, then reopen Kotonoha.":
       "画面から調べるには画面収録の許可が必要です。システム設定 → プライバシーとセキュリティ の「画面収録」で Kotonoha をオンにしてから、Kotonoha を開き直してください。",
     "No text found in the selection.": "選択した範囲に文字が見つかりませんでした。",
+    "No horizontal text found. Vertical text can't be read.": "横書きの文字が見つかりませんでした。縦書きは読み取れません。",
     "Japanese words only.": "日本語の単語のみ対応しています。",
     "Unexpected reply from AnkiConnect.": "AnkiConnect から想定外の応答がありました。",
     "Words only — edit down to the word.": "単語のみ — 単語だけに編集してください。",
