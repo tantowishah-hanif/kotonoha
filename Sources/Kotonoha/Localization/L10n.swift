@@ -160,6 +160,7 @@ enum L10n {
     "Not used": "使わない",
     "Open Anki to choose decks.": "デッキを選ぶには Anki を開いてください。",
     "Open Kotonoha  (⌥Space)": "Kotonoha を開く  (⌥Space)",
+    "Look Up from Screen  (⌥⇧Space)": "画面から調べる  (⌥⇧Space)",
     "Open Kotonoha from the dictionary icon in the menu bar instead.":
       "代わりにメニューバーの辞書アイコンから開いてください。",
     "Open in Anki": "Anki で開く",
@@ -205,6 +206,10 @@ enum L10n {
     "Your Anki cards aren't affected.": "Anki のカードには影響しません。",
     "⌥Space is already used by another app, so Kotonoha's hotkey is off.":
       "⌥Space は他のアプリで使用中のため、Kotonoha のショートカットはオフです。",
+    "⌥⇧Space is already used by another app, so the Screen lookup hotkey is off.":
+      "⌥⇧Space は他のアプリで使用中のため、画面から調べるショートカットはオフです。",
+    "Use Look Up from Screen in the dictionary icon's menu in the menu bar instead.":
+      "代わりにメニューバーの辞書アイコンのメニューから「画面から調べる」を使ってください。",
     "「%@」 is a name (%@), so it isn't explained.": "「%@」は人名・固有名（%@）のため説明しません。",
     "「%@」 isn't in the dictionary.": "「%@」は辞書にありません。",
     "Anki not running (or AnkiConnect not installed).": "Anki が起動していません（または AnkiConnect 未インストール）。",
@@ -215,6 +220,7 @@ enum L10n {
     "Couldn't find the screen under the pointer.": "ポインタの下にある画面が見つかりませんでした。",
     "Screen lookup needs the Screen Recording permission. Turn on Kotonoha in System Settings → Privacy & Security → Screen & System Audio Recording, then reopen Kotonoha.":
       "画面から調べるには画面収録の許可が必要です。システム設定 → プライバシーとセキュリティ → 画面収録とシステムオーディオ録音 で Kotonoha をオンにしてから、Kotonoha を開き直してください。",
+    "No text found in the selection.": "選択した範囲に文字が見つかりませんでした。",
     "Japanese words only.": "日本語の単語のみ対応しています。",
     "Unexpected reply from AnkiConnect.": "AnkiConnect から想定外の応答がありました。",
     "Words only — edit down to the word.": "単語のみ — 単語だけに編集してください。",
