@@ -1,5 +1,4 @@
-import AppKit
-import CoreText
+import CoreGraphics
 import Testing
 
 @testable import Kotonoha
@@ -75,28 +74,7 @@ struct TextRecognizerTests {
     #expect(TextRecognizer.readingOrder(lines) == ["top", "left", "right", "bottom"])
   }
 
-  /// Draws each line with Hiragino Sans at caption size, one under the other.
   private static func render(_ lines: [String], whiteOnBlack: Bool = false) throws -> CGImage {
-    let fontSize: CGFloat = 48
-    let lineHeight = fontSize * 1.6
-    let width = 1200
-    let height = Int(lineHeight * CGFloat(max(lines.count, 1)) + fontSize)
-    let context = try #require(
-      CGContext(
-        data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: 0,
-        space: CGColorSpaceCreateDeviceRGB(),
-        bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
-    context.setFillColor(whiteOnBlack ? .black : .white)
-    context.fill(CGRect(x: 0, y: 0, width: width, height: height))
-    let font = try #require(NSFont(name: "Hiragino Sans W3", size: fontSize))
-    for (index, line) in lines.enumerated() {
-      let text = NSAttributedString(
-        string: line,
-        attributes: [.font: font, .foregroundColor: whiteOnBlack ? NSColor.white : NSColor.black])
-      context.textPosition = CGPoint(
-        x: fontSize / 2, y: CGFloat(height) - lineHeight * CGFloat(index + 1))
-      CTLineDraw(CTLineCreateWithAttributedString(text), context)
-    }
-    return try #require(context.makeImage())
+    try #require(TextImage.render(lines, whiteOnBlack: whiteOnBlack))
   }
 }
