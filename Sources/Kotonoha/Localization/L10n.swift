@@ -225,8 +225,8 @@ enum L10n {
     "Japanese words only.": "日本語の単語のみ対応しています。",
     "Unexpected reply from AnkiConnect.": "AnkiConnect から想定外の応答がありました。",
     "Words only — edit down to the word.": "単語のみ — 単語だけに編集してください。",
-    "Too long to list its words (over 300 characters). Copy a shorter part.":
-      "長すぎて単語を一覧にできません（300 文字まで）。短い部分をコピーしてください。",
+    "Too long to list its words (over 300 characters). Use a shorter part.":
+      "長すぎて単語を一覧にできません（300 文字まで）。短い部分で調べてください。",
     "Dictionary not installed. Run scripts/install.sh (or scripts/build-dictionary.py).":
       "辞書がインストールされていません。scripts/install.sh（または scripts/build-dictionary.py）を実行してください。",
     "AI is writing an example… %@s": "AI が例文を作成中… %@秒",

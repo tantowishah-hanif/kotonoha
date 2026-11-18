@@ -24,7 +24,7 @@ import Testing
     m.open(with: String(repeating: "稟議の確認が必要です。", count: 40))
     #expect(
       m.lookup
-        == .blocked(tr("Too long to list its words (over 300 characters). Copy a shorter part.")))
+        == .blocked(tr("Too long to list its words (over 300 characters). Use a shorter part.")))
     m.open(with: "Please check the approval request.")
     #expect(m.lookup == .blocked(tr("Japanese words only.")))
   }

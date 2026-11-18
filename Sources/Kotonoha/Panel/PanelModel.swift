@@ -148,7 +148,7 @@ final class PanelModel {
         extract(sentence)
       } else if error == .notAWord, copiedText.count > WordExtractor.maxSentenceLength {
         lookup = .blocked(
-          tr("Too long to list its words (over 300 characters). Copy a shorter part."))
+          tr("Too long to list its words (over 300 characters). Use a shorter part."))
       } else {
         // While typing, romaji in the input method or a half-typed word isn't worth a warning.
         let quiet = trigger == .typing
