@@ -79,6 +79,7 @@ enum E2E {
       results["cases"] = caseResults
       results["composing"] = await composingFlow(app, output: output)
       results["editShortcuts"] = await editShortcutsFlow(app)
+      results["screenLookup"] = await screenLookupFlow(app, output: output)
       if app.settings.aiEnabled {
         results["askAI"] = await askAIFlow(app, output: output)
         results["entrySwitch"] = await entrySwitchFlow(app, output: output)
@@ -217,6 +218,67 @@ enum E2E {
     await press("z", kVK_ANSI_Z, .command)
     result["undoAfterClear"] = model.copiedText
     result["activeThroughout"] = activeThroughout
+    app.closeAllPanels()
+    return result
+  }
+
+  /// Screen lookup from the selected image onwards, plus the overlay drawn over a made-up frozen screen. Never
+  /// captures the real screen: that would show the Screen Recording prompt.
+  private static func screenLookupFlow(_ app: AppDelegate, output: URL) async -> [String: Any] {
+    func lookUp(_ image: CGImage?, name: String) async -> [String: Any] {
+      app.closeAllPanels()
+      guard let image else { return ["error": "image not rendered"] }
+      let first = app.screenLookup.lookUp(in: image)
+      let second = app.screenLookup.lookUp(in: image)
+      await first?.value
+      guard let (window, model) = app.frontPanel else { return ["error": "no panel opened"] }
+      await settle(model)
+      let file = "panel-screen-\(name).png"
+      snapshot(window, to: output.appending(path: file))
+      var result = summary(model, name: name, text: model.copiedText, snapshot: file)
+      result["notice"] =
+        model.notice.map { notice -> String in
+          switch notice {
+          case .screenRecordingPermission: "screenRecordingPermission"
+          case .message(let message): message
+          }
+        } ?? NSNull()
+      result["secondTriggerIgnored"] = first != nil && second == nil
+      return result
+    }
+
+    var result: [String: Any] = [:]
+    for (name, lines) in [
+      ("word", ["会議"]), ("sentence", ["会議の資料を共有しました"]), ("blank", []),
+    ] {
+      result[name] = await lookUp(TextImage.render(lines), name: name)
+    }
+
+    // A frozen "screen" left of the main display, with two lines of text; the selection covers the first line.
+    guard
+      let image = TextImage.render(["", "", "", "", "来週の定例会議", "会議の資料を共有しました"])
+    else { return result }
+    let scale: CGFloat = 2
+    let size = CGSize(width: CGFloat(image.width) / scale, height: CGFloat(image.height) / scale)
+    let screen = FrozenScreen(
+      image: image, frame: CGRect(origin: CGPoint(x: -size.width, y: 200), size: size),
+      scale: scale)
+    let view = SelectionView(image: image, frame: CGRect(origin: .zero, size: size))
+    let selection = CGRect(x: 4, y: 52, width: 196, height: 40)
+    view.selection = selection
+    snapshot(view, to: output.appending(path: "screen-overlay.png"))
+    result["overlay"] = await lookUp(
+      SelectionOverlay.crop(
+        screen, to: selection.offsetBy(dx: screen.frame.minX, dy: screen.frame.minY)),
+      name: "overlay-crop")
+
+    app.closeAllPanels()
+    app.showPanel(text: "", notice: .screenRecordingPermission)
+    if let (window, model) = app.frontPanel {
+      await settle(model)
+      snapshot(window, to: output.appending(path: "panel-screen-permission.png"))
+      result["permissionNotice"] = model.notice == .screenRecordingPermission
+    }
     app.closeAllPanels()
     return result
   }
@@ -633,6 +695,10 @@ enum E2E {
   /// Draws a window's own content to PNG (no Screen Recording permission needed for one's own windows).
   static func snapshot(_ window: NSWindow, to url: URL) {
     guard let view = window.contentView?.superview ?? window.contentView else { return }
+    snapshot(view, to: url)
+  }
+
+  static func snapshot(_ view: NSView, to url: URL) {
     view.layoutSubtreeIfNeeded()
     guard let rep = view.bitmapImageRepForCachingDisplay(in: view.bounds) else { return }
     view.cacheDisplay(in: view.bounds, to: rep)

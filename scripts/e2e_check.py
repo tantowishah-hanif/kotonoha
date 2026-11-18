@@ -73,6 +73,27 @@ else:
     check(edit.get("afterPaste") == edit_text, f"⌘V pastes into the cleared search box ({edit})")
     check(edit.get("undoAfterClear") == "", f"⌘Z after the Clear button leaves the box empty, with no stale undo ({edit})")
 
+# Screen lookup, from a rendered image onwards (the real screen is never captured in E2E).
+screen = results.get("screenLookup", {})
+screen_word, screen_sentence = screen.get("word", {}), screen.get("sentence", {})
+screen_blank, screen_overlay = screen.get("blank", {}), screen.get("overlay", {})
+check(screen_word.get("text") == "会議" and screen_word.get("word") == "会議", f"Screen lookup: 会議 read and looked up ({screen_word})")
+check(screen_word.get("notice") is None, f"Screen lookup: no notice for a word ({screen_word.get('notice')})")
+check(screen_word.get("secondTriggerIgnored") is True, "Screen lookup: a second trigger while one runs is ignored")
+check(screen_sentence.get("text") == "会議の資料を共有しました", f"Screen lookup: sentence read ({screen_sentence.get('text')})")
+check(screen_sentence.get("lookup") == "sentence", f"Screen lookup: sentence → word list ({screen_sentence.get('lookup')})")
+check({"会議", "資料", "共有"} <= set(screen_sentence.get("candidates", [])), f"Screen lookup: sentence words ({screen_sentence.get('candidates')})")
+check(screen_sentence.get("ai") == "idle", "Screen lookup: the recognized sentence is not sent to Claude")
+check(screen_blank.get("text") == "" and screen_blank.get("lookup") == "idle", f"Screen lookup: blank selection → empty panel ({screen_blank})")
+check(screen_blank.get("notice") in ("No text found in the selection.", "選択した範囲に文字が見つかりませんでした。"), f"Screen lookup: blank selection says no text found ({screen_blank.get('notice')})")
+check(screen_overlay.get("text") == "来週の定例会議", f"Screen lookup: overlay crop reads only the selected line ({screen_overlay.get('text')})")
+check({"来週", "定例", "会議"} <= set(screen_overlay.get("candidates", [])), f"Screen lookup: overlay crop's words ({screen_overlay.get('candidates')})")
+check(screen.get("permissionNotice") is True, "Screen lookup: permission notice shown in an empty panel")
+for name in ("panel-screen-word.png", "panel-screen-sentence.png", "panel-screen-blank.png",
+             "panel-screen-overlay-crop.png", "panel-screen-permission.png", "screen-overlay.png"):
+    path = os.path.join(out, name)
+    check(os.path.exists(path) and os.path.getsize(path) > 5000, f"snapshot {name}")
+
 # Dictionary results.
 check(case("inflected").get("word") == "検討", "検討させていただきます → 検討")
 check(case("humble").get("word") == "伺う", "伺いました → 伺う")
