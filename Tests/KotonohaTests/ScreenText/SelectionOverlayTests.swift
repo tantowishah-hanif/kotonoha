@@ -1,4 +1,4 @@
-import CoreGraphics
+import AppKit
 import Testing
 
 @testable import Kotonoha
@@ -119,6 +119,26 @@ struct SelectionOverlayTests {
       SelectionOverlay.crop(screen, to: CGRect(x: 10, y: 5, width: 4, height: 4)))
     #expect(bottom.width == 8)
     #expect(try Self.averageColor(of: bottom) == [0, 0, 255])
+  }
+
+  @Test func cropScalesByTheImageSizeNotTheReportedScale() throws {
+    let retina = try Self.screen()
+    let screen = FrozenScreen(image: retina.image, frame: retina.frame, scale: 1)
+    let top = try #require(
+      SelectionOverlay.crop(screen, to: CGRect(x: 10, y: 30, width: 20, height: 10)))
+    #expect(top.width == 40)
+    #expect(top.height == 20)
+    #expect(try Self.averageColor(of: top) == [255, 0, 0])
+  }
+
+  /// The selection is mapped to the image as if the window covered the whole display, menu bar included.
+  @MainActor
+  @Test func appKitLeavesTheOverlayWindowOverTheWholeDisplay() {
+    let frame = CGRect(x: -1440, y: 0, width: 1440, height: 900)
+    let window = SelectionWindow(
+      contentRect: frame, styleMask: .borderless, backing: .buffered, defer: true)
+    window.isReleasedWhenClosed = false
+    #expect(window.constrainFrameRect(frame, to: NSScreen.main) == frame)
   }
 
   /// A 100 × 50 pt display at scale 2, red in its top half and blue in its bottom half.

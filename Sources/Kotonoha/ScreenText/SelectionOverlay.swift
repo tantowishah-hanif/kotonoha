@@ -32,8 +32,10 @@ final class SelectionOverlay {
   /// The part of the screen's image under `selection` (AppKit global points), or nil for a stray click.
   nonisolated static func crop(_ screen: FrozenScreen, to selection: CGRect) -> CGImage? {
     guard selection.width >= minimumSide, selection.height >= minimumSide else { return nil }
+    // From the image itself rather than screen.scale, in case the capture came back at another size.
+    let scale = CGFloat(screen.image.width) / screen.frame.width
     let rect = pixelRect(
-      for: selection, screenFrame: screen.frame, scale: screen.scale,
+      for: selection, screenFrame: screen.frame, scale: scale,
       imageSize: CGSize(width: screen.image.width, height: screen.image.height))
     guard rect.isEmpty == false else { return nil }
     return screen.image.cropping(to: rect)
