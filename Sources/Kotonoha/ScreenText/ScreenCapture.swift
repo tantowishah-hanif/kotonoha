@@ -10,7 +10,7 @@ enum ScreenCapture {
   @discardableResult
   static func requestPermission() -> Bool { CGRequestScreenCaptureAccess() }
 
-  /// System Settings → Privacy & Security → Screen & System Audio Recording.
+  /// System Settings → Privacy & Security → Screen & System Audio Recording (Screen Recording on macOS 14).
   static func openPermissionSettings() {
     if let url = URL(
       string: "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture")

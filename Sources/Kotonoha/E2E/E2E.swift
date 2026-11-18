@@ -253,6 +253,8 @@ enum E2E {
     ] {
       result[name] = await lookUp(TextImage.render(lines), name: name)
     }
+    // A tall, narrow selection without text: most likely vertical text, which Vision doesn't read.
+    result["column"] = await lookUp(TextImage.render(["", ""], width: 60), name: "column")
 
     // A frozen "screen" left of the main display, with two lines of text; the selection covers the first line.
     guard

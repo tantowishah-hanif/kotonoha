@@ -9,9 +9,11 @@ final class ScreenLookup {
 
   private(set) var isRunning = false
   private var askedForPermission = false
+  private let steps: ScreenLookupSteps
   private let openPanel: OpenPanel
 
-  init(openPanel: @escaping OpenPanel) {
+  init(steps: ScreenLookupSteps = ScreenLookupSteps(), openPanel: @escaping OpenPanel) {
+    self.steps = steps
     self.openPanel = openPanel
   }
 
@@ -38,16 +40,16 @@ final class ScreenLookup {
   }
 
   private func captureAndSelect() async {
-    guard ScreenCapture.hasPermission || requestPermissionOnce() else {
+    guard steps.hasPermission() || requestPermissionOnce() else {
       openPanel("", .screenRecordingPermission)
       return
     }
     // The overlay activates Kotonoha; a cancelled selection hands focus back to the app being read.
-    let previous = NSWorkspace.shared.frontmostApplication
+    let restoreFocus = steps.rememberFrontmostApp()
     do {
-      let screen = try await ScreenCapture.captureDisplayUnderPointer()
-      guard let selection = await SelectionOverlay.select(on: screen) else {
-        if let previous, previous != .current { previous.activate(options: []) }
+      let screen = try await steps.capture()
+      guard let selection = await steps.select(screen) else {
+        restoreFocus()
         return
       }
       await recognize(selection)
@@ -63,16 +65,23 @@ final class ScreenLookup {
   private func requestPermissionOnce() -> Bool {
     guard !askedForPermission else { return false }
     askedForPermission = true
-    return ScreenCapture.requestPermission()
+    return steps.requestPermission()
   }
 
   private func recognize(_ image: CGImage) async {
     do {
       let text = try await TextRecognizer.recognize(image)
-      openPanel(text, text.isEmpty ? .message(tr("No text found in the selection.")) : nil)
+      openPanel(text, text.isEmpty ? .message(Self.nothingFound(in: image)) : nil)
     } catch is CancellationError {
     } catch {
       openPanel("", .message(userMessage(error)))
     }
+  }
+
+  /// Vision reads only horizontal lines, so a tall, narrow selection is most likely a vertical (縦書き) column.
+  private static func nothingFound(in image: CGImage) -> String {
+    image.height > image.width * 2
+      ? tr("No horizontal text found. Vertical text can't be read.")
+      : tr("No text found in the selection.")
   }
 }

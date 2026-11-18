@@ -218,14 +218,15 @@ enum L10n {
     "The AI example didn't mark the word. Try again.": "AI の例文で単語が示されていませんでした。もう一度お試しください。",
     "Copy a word first.": "先に単語をコピーしてください。",
     "Couldn't find the screen under the pointer.": "ポインタの下にある画面が見つかりませんでした。",
-    "Screen lookup needs the Screen Recording permission. Turn on Kotonoha in System Settings → Privacy & Security → Screen & System Audio Recording, then reopen Kotonoha.":
-      "画面から調べるには画面収録の許可が必要です。システム設定 → プライバシーとセキュリティ → 画面収録とシステムオーディオ録音 で Kotonoha をオンにしてから、Kotonoha を開き直してください。",
+    "Screen lookup needs the Screen Recording permission. Turn on Kotonoha under Screen Recording in System Settings → Privacy & Security, then reopen Kotonoha.":
+      "画面から調べるには画面収録の許可が必要です。システム設定 → プライバシーとセキュリティ の「画面収録」で Kotonoha をオンにしてから、Kotonoha を開き直してください。",
     "No text found in the selection.": "選択した範囲に文字が見つかりませんでした。",
+    "No horizontal text found. Vertical text can't be read.": "横書きの文字が見つかりませんでした。縦書きは読み取れません。",
     "Japanese words only.": "日本語の単語のみ対応しています。",
     "Unexpected reply from AnkiConnect.": "AnkiConnect から想定外の応答がありました。",
     "Words only — edit down to the word.": "単語のみ — 単語だけに編集してください。",
-    "Too long to list its words (over 300 characters). Copy a shorter part.":
-      "長すぎて単語を一覧にできません（300 文字まで）。短い部分をコピーしてください。",
+    "Too long to list its words (over 300 characters). Use a shorter part.":
+      "長すぎて単語を一覧にできません（300 文字まで）。短い部分で調べてください。",
     "Dictionary not installed. Run scripts/install.sh (or scripts/build-dictionary.py).":
       "辞書がインストールされていません。scripts/install.sh（または scripts/build-dictionary.py）を実行してください。",
     "AI is writing an example… %@s": "AI が例文を作成中… %@秒",

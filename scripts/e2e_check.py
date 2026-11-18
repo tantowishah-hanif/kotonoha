@@ -86,11 +86,13 @@ check({"会議", "資料", "共有"} <= set(screen_sentence.get("candidates", []
 check(screen_sentence.get("ai") == "idle", "Screen lookup: the recognized sentence is not sent to Claude")
 check(screen_blank.get("text") == "" and screen_blank.get("lookup") == "idle", f"Screen lookup: blank selection → empty panel ({screen_blank})")
 check(screen_blank.get("notice") in ("No text found in the selection.", "選択した範囲に文字が見つかりませんでした。"), f"Screen lookup: blank selection says no text found ({screen_blank.get('notice')})")
+check(screen.get("column", {}).get("notice") in ("No horizontal text found. Vertical text can't be read.", "横書きの文字が見つかりませんでした。縦書きは読み取れません。"), f"Screen lookup: a tall empty selection says vertical text can't be read ({screen.get('column', {}).get('notice')})")
 check(screen_overlay.get("text") == "来週の定例会議", f"Screen lookup: overlay crop reads only the selected line ({screen_overlay.get('text')})")
 check({"来週", "定例", "会議"} <= set(screen_overlay.get("candidates", [])), f"Screen lookup: overlay crop's words ({screen_overlay.get('candidates')})")
 check(screen.get("permissionNotice") is True, "Screen lookup: permission notice shown in an empty panel")
 for name in ("panel-screen-word.png", "panel-screen-sentence.png", "panel-screen-blank.png",
-             "panel-screen-overlay-crop.png", "panel-screen-permission.png", "screen-overlay.png"):
+             "panel-screen-overlay-crop.png", "panel-screen-permission.png", "panel-screen-column.png",
+             "screen-overlay.png"):
     path = os.path.join(out, name)
     check(os.path.exists(path) and os.path.getsize(path) > 5000, f"snapshot {name}")
 

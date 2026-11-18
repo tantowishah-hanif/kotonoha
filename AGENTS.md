@@ -63,17 +63,19 @@ Sources/Kotonoha/
   Translation/   SentenceTranslator (Apple Translation, on-device only)
   ScreenText/    Screen lookup (⌥⇧Space, ADR 0010): FrozenScreen, ScreenCapture (ScreenCaptureKit, display under the pointer),
                  SelectionOverlay/SelectionView (drag a box on the frozen screen), TextRecognizer (Vision, on-device),
-                 ScreenLookup (capture → select → recognize → panel)
+                 ScreenLookup (capture → select → recognize → panel), ScreenLookupSteps (the screen steps, fakeable in tests)
   Localization/  L10n (tr, Japanese strings)
   Components/    reusable views: WordHeader, KeyHint, SourceTag, FormalityBadge, BoldExampleText
   Support/       ChildProcess (non-blocking, cancellable Process; can launch ahead and take stdin later), userMessage,
                  JapaneseCharacter, EmojiShortcode (removingEmojiShortcodes: strips Slack :emoji: codes)
-  E2E/           scripted end-to-end mode (-E2EOutput), driven by scripts/e2e.sh
+  E2E/           scripted end-to-end mode (-E2EOutput), driven by scripts/e2e.sh; TextImage (rendered text standing in for
+                 a screen capture)
 Tests/KotonohaTests/
   <same feature folders>/   one suite per file, named after the suite
   Support/       TestSupport (makeStore, testSettings, testDefaults, eventually, repositoryRoot), Fixtures, FakeAnki,
                  FakeClaude (stand-in `claude` CLI)
-  ScreenText/    selection-to-pixel mapping and line joining only: tests never call ScreenCaptureKit (permission prompt)
+  ScreenText/    pure helpers, the overlay view, OCR of rendered text and the lookup flow with fake capture and selection;
+                 never ScreenCaptureKit (permission prompt)
   Live/          opt-in live suite (KOTONOHA_LIVE=1) and AI latency benchmark (KOTONOHA_BENCH=1)
 ```
 
