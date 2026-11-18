@@ -29,7 +29,11 @@ struct PanelView: View {
   @ViewBuilder private var content: some View {
     switch model.lookup {
     case .idle:
-      emptyState
+      if let notice = model.notice {
+        PanelNoticeView(model: model, notice: notice)
+      } else {
+        emptyState
+      }
     case .blocked(let message):
       Label(message, systemImage: "hand.raised").foregroundStyle(.orange)
     case .name(let word, let type):

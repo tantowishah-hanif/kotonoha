@@ -213,8 +213,8 @@ enum L10n {
     "The AI example didn't mark the word. Try again.": "AI の例文で単語が示されていませんでした。もう一度お試しください。",
     "Copy a word first.": "先に単語をコピーしてください。",
     "Couldn't find the screen under the pointer.": "ポインタの下にある画面が見つかりませんでした。",
-    "Kotonoha needs Screen Recording permission to read text on screen. Allow it in System Settings → Privacy & Security → Screen Recording, then try again.":
-      "画面上の文字を読み取るには画面収録の許可が必要です。システム設定 → プライバシーとセキュリティ → 画面収録で許可してから、もう一度お試しください。",
+    "Screen lookup needs the Screen Recording permission. Turn on Kotonoha in System Settings → Privacy & Security → Screen & System Audio Recording, then reopen Kotonoha.":
+      "画面から調べるには画面収録の許可が必要です。システム設定 → プライバシーとセキュリティ → 画面収録とシステムオーディオ録音 で Kotonoha をオンにしてから、Kotonoha を開き直してください。",
     "Japanese words only.": "日本語の単語のみ対応しています。",
     "Unexpected reply from AnkiConnect.": "AnkiConnect から想定外の応答がありました。",
     "Words only — edit down to the word.": "単語のみ — 単語だけに編集してください。",
