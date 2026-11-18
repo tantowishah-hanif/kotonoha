@@ -33,6 +33,17 @@ struct ScreenCaptureTests {
     #expect(ScreenCapture.screen(containing: .zero, in: []) == nil)
   }
 
+  /// macOS 14 calls the pane "Screen Recording"; macOS 15 renamed it "Screen & System Audio Recording".
+  @MainActor
+  @Test func permissionMessageFitsEveryMacOS() throws {
+    let message = ScreenCaptureError.permissionDenied.message
+    #expect(message.contains("under Screen Recording"))
+    #expect(message.contains("System Audio") == false)
+    let japanese = try #require(L10n.ja[message])
+    #expect(japanese.contains("「画面収録」"))
+    #expect(japanese.contains("システムオーディオ") == false)
+  }
+
   @MainActor
   @Test(arguments: ScreenCaptureError.allCases)
   func errorMessagesAreTranslated(error: ScreenCaptureError) throws {
