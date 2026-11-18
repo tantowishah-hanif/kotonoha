@@ -10,6 +10,15 @@ enum ScreenCapture {
   @discardableResult
   static func requestPermission() -> Bool { CGRequestScreenCaptureAccess() }
 
+  /// System Settings → Privacy & Security → Screen & System Audio Recording.
+  static func openPermissionSettings() {
+    if let url = URL(
+      string: "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture")
+    {
+      NSWorkspace.shared.open(url)
+    }
+  }
+
   static func captureDisplayUnderPointer() async throws -> FrozenScreen {
     // Without this check ScreenCaptureKit would show its own permission prompt mid-lookup.
     guard hasPermission else { throw ScreenCaptureError.permissionDenied }

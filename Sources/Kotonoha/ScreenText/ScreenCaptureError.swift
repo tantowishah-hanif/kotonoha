@@ -6,7 +6,7 @@ enum ScreenCaptureError: Error, Equatable, CaseIterable {
   var message: String {
     switch self {
     case .permissionDenied:
-      "Kotonoha needs Screen Recording permission to read text on screen. Allow it in System Settings → Privacy & Security → Screen Recording, then try again."
+      "Screen lookup needs the Screen Recording permission. Turn on Kotonoha in System Settings → Privacy & Security → Screen & System Audio Recording, then reopen Kotonoha."
     case .noDisplay: "Couldn't find the screen under the pointer."
     }
   }

@@ -32,6 +32,7 @@ final class PanelModel {
   var metrics = Metrics()
   var candidateStatus: [String: CandidateStatus] = [:]
   var sentenceTranslation: SentenceTranslation = .idle
+  private(set) var notice: Notice?
   /// The word list's Word preview: the clicked or keyboard-highlighted word, looked up on this Mac only.
   private(set) var wordPreview: WordPreviewContent?
   /// Bumped by Tab in the search field: the word list takes keyboard focus.
@@ -85,12 +86,18 @@ final class PanelModel {
 
   // MARK: Look up
 
-  func open(with clipboard: String) {
+  func open(with clipboard: String, notice: Notice? = nil) {
     copiedText = clipboard.removingEmojiShortcodes
     if app.settings.aiEnabled, let client = app.claude {
       app.prewarmer.warm(client: client, knownWords: app.knownWords)
     }
     lookUp()
+    self.notice = notice
+  }
+
+  /// The Screen Recording permission notice's button.
+  func openScreenRecordingSettings() {
+    ScreenCapture.openPermissionSettings()
   }
 
   /// Called on every edit of the search field: schedules a debounced lookup.
@@ -131,6 +138,7 @@ final class PanelModel {
     sentenceTranslation = .idle
     sentenceText = nil
     wordPreview = nil
+    notice = nil
 
     let word: String
     do {
