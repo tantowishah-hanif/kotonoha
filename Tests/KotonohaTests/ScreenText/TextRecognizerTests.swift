@@ -1,4 +1,5 @@
-import CoreGraphics
+import AppKit
+import CoreText
 import Testing
 
 @testable import Kotonoha
@@ -22,6 +23,16 @@ struct TextRecognizerTests {
   func recognizesRenderedText(rendering: Rendering) async throws {
     let image = try Self.render(rendering.lines, whiteOnBlack: rendering.whiteOnBlack)
     #expect(try await TextRecognizer.recognize(image) == rendering.expected)
+  }
+
+  @Test(arguments: [
+    Furigana(
+      base: "会議の資料を共有しました", ruby: [("かいぎ", 10), ("しりょう", 210)], expected: "会議の資料を共有しました"),
+    Furigana(base: "勉強しています", ruby: [("べんきょう", 10)], expected: "勉強しています", whiteOnBlack: true),
+  ])
+  func furiganaIsLeftOut(furigana: Furigana) async throws {
+    let image = try #require(furigana.render())
+    #expect(try await TextRecognizer.recognize(image) == furigana.expected)
   }
 
   @Test func blankImageGivesEmptyText() async throws {
@@ -72,6 +83,56 @@ struct TextRecognizerTests {
       ("left", CGRect(x: 0.1, y: 0.5, width: 0.3, height: 0.1)),
     ]
     #expect(TextRecognizer.readingOrder(lines) == ["top", "left", "right", "bottom"])
+  }
+
+  /// Vision's boxes (normalized, origin bottom-left) for a line above one that is 0.28 tall.
+  @Test(arguments: [
+    ("かいぎ", CGRect(x: 0.03, y: 0.53, width: 0.08, height: 0.12), ["会議の資料を共有しました"]),
+    ("ベンキョウ", CGRect(x: 0.03, y: 0.53, width: 0.08, height: 0.12), ["会議の資料を共有しました"]),
+    ("会議", CGRect(x: 0.03, y: 0.53, width: 0.08, height: 0.12), ["会議", "会議の資料を共有しました"]),
+    ("かいぎ", CGRect(x: 0.03, y: 0.53, width: 0.08, height: 0.2), ["かいぎ", "会議の資料を共有しました"]),
+    ("かいぎ", CGRect(x: 0.8, y: 0.53, width: 0.08, height: 0.12), ["かいぎ", "会議の資料を共有しました"]),
+    ("かいぎ", CGRect(x: 0.03, y: 0.7, width: 0.08, height: 0.12), ["かいぎ", "会議の資料を共有しました"]),
+    ("かいぎ", CGRect(x: 0.03, y: 0.05, width: 0.08, height: 0.12), ["会議の資料を共有しました", "かいぎ"]),
+  ])
+  func dropsOnlySmallKanaJustAboveATallerLine(text: String, box: CGRect, expected: [String]) {
+    let lines: [(text: String, box: CGRect)] = [
+      (text, box), ("会議の資料を共有しました", CGRect(x: 0.02, y: 0.21, width: 0.74, height: 0.28)),
+    ]
+    #expect(TextRecognizer.readingOrder(TextRecognizer.droppingFurigana(lines)) == expected)
+  }
+
+  /// A line with smaller kana drawn above it, as on learner material and TV subtitles.
+  struct Furigana: Sendable, CustomTestStringConvertible {
+    let base: String
+    /// Each ruby run and its x offset from the start of the line, in pixels.
+    let ruby: [(text: String, x: CGFloat)]
+    let expected: String
+    var whiteOnBlack = false
+    var testDescription: String { base + (whiteOnBlack ? " (subtitle)" : "") }
+
+    func render() -> CGImage? {
+      guard
+        let context = CGContext(
+          data: nil, width: 900, height: 200, bitsPerComponent: 8, bytesPerRow: 0,
+          space: CGColorSpaceCreateDeviceRGB(),
+          bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
+      else { return nil }
+      context.setFillColor(whiteOnBlack ? .black : .white)
+      context.fill(CGRect(x: 0, y: 0, width: 900, height: 200))
+      let runs =
+        [(base, CGPoint(x: 20, y: 50), CGFloat(56))]
+        + ruby.map { ($0.text, CGPoint(x: 20 + $0.x, y: 110), CGFloat(22)) }
+      for (text, position, size) in runs {
+        guard let font = NSFont(name: "Hiragino Sans W3", size: size) else { return nil }
+        let line = NSAttributedString(
+          string: text,
+          attributes: [.font: font, .foregroundColor: whiteOnBlack ? NSColor.white : NSColor.black])
+        context.textPosition = position
+        CTLineDraw(CTLineCreateWithAttributedString(line), context)
+      }
+      return context.makeImage()
+    }
   }
 
   private static func render(_ lines: [String], whiteOnBlack: Bool = false) throws -> CGImage {

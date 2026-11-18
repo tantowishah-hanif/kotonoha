@@ -3,6 +3,9 @@ import Vision
 
 /// On-device text recognition for Screen lookup: the image never leaves the Mac.
 enum TextRecognizer {
+  /// A recognized line and its box in the image (normalized, origin bottom-left).
+  typealias Line = (text: String, box: CGRect)
+
   /// Recognized text in reading order, lines joined; "" when nothing is found.
   @concurrent static func recognize(_ image: CGImage) async throws -> String {
     try Task.checkCancellation()
@@ -17,7 +20,22 @@ enum TextRecognizer {
     let lines = (request.results ?? []).compactMap { observation in
       observation.topCandidates(1).first.map { (text: $0.string, box: observation.boundingBox) }
     }
-    return joinLines(readingOrder(lines))
+    return joinLines(readingOrder(droppingFurigana(lines)))
+  }
+
+  /// Leaves out furigana, which Vision reads as separate lines in front of the line they annotate.
+  static func droppingFurigana(_ lines: [Line]) -> [Line] {
+    lines.filter { line in lines.contains { isFurigana(line, over: $0) } == false }
+  }
+
+  /// All kana, at most 0.6 times as tall as `base`, overlapping it horizontally and just above it (a gap under
+  /// its own height).
+  private static func isFurigana(_ ruby: Line, over base: Line) -> Bool {
+    let gap = ruby.box.minY - base.box.maxY
+    return ruby.box.height <= base.box.height * 0.6
+      && ruby.box.minX < base.box.maxX && base.box.minX < ruby.box.maxX
+      && gap > -ruby.box.height / 2 && gap < ruby.box.height
+      && ruby.text.isEmpty == false && ruby.text.allSatisfy { $0.isHiragana || $0.isKatakana }
   }
 
   /// Joins OCR lines: no space between two Japanese characters (a sentence wrapped over lines), one space otherwise.
@@ -35,8 +53,8 @@ enum TextRecognizer {
   }
 
   /// Orders Vision's boxes (normalized, origin bottom-left) top to bottom, then left to right within a row.
-  static func readingOrder(_ lines: [(text: String, box: CGRect)]) -> [String] {
-    var rows: [[(text: String, box: CGRect)]] = []
+  static func readingOrder(_ lines: [Line]) -> [String] {
+    var rows: [[Line]] = []
     for line in lines.sorted(by: { $0.box.midY > $1.box.midY }) {
       if let rowBox = rows.last?.first?.box, line.box.midY >= rowBox.minY {
         rows[rows.count - 1].append(line)
