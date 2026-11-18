@@ -38,18 +38,25 @@ enum TextRecognizer {
       && ruby.text.isEmpty == false && ruby.text.allSatisfy { $0.isHiragana || $0.isKatakana }
   }
 
-  /// Joins OCR lines: no space between two Japanese characters (a sentence wrapped over lines), one space otherwise.
+  /// Joins OCR lines: one space only where English wrapped between two words; Japanese wraps mid-sentence, and a
+  /// word split at a hyphen keeps the hyphen.
   static func joinLines(_ lines: [String]) -> String {
     var joined = ""
     for line in lines {
       let line = line.trimmingCharacters(in: .whitespacesAndNewlines)
       guard let first = line.first else { continue }
-      if let last = joined.last, !(isJapanese(last) && isJapanese(first)) {
+      if let last = joined.last, isJapanese(last) == false, isJapanese(first) == false,
+        isHyphenBreak(joined, before: first) == false
+      {
         joined += " "
       }
       joined += line
     }
     return joined
+  }
+
+  private static func isHyphenBreak(_ text: String, before next: Character) -> Bool {
+    text.hasSuffix("-") && text.dropLast().last?.isLetter == true && next.isLetter
   }
 
   /// Orders Vision's boxes (normalized, origin bottom-left) top to bottom, then left to right within a row.
@@ -65,8 +72,11 @@ enum TextRecognizer {
     return rows.flatMap { row in row.sorted { $0.box.minX < $1.box.minX }.map(\.text) }
   }
 
+  /// Kana, kanji, Japanese punctuation (、。「」【】〜…) and full-width forms (（）：～３).
   private static func isJapanese(_ character: Character) -> Bool {
-    character.isKanji || character.isHiragana || character.isKatakana
-      || "。、「」『』（）！？ー".contains(character)
+    character.isKanji || character.isHiragana || character.isKatakana || character == "…"
+      || character.unicodeScalars.allSatisfy {
+        (0x3000...0x303F).contains($0.value) || (0xFF00...0xFFEF).contains($0.value)
+      }
   }
 }
