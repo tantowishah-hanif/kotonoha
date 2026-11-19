@@ -74,6 +74,7 @@ enum L10n {
     "Dictionary: JMdict and JMnedict © EDRDG (CC BY-SA 4.0). Example sentences: Tatoeba (CC BY 2.0 FR).":
       "辞書：JMdict・JMnedict © EDRDG（CC BY-SA 4.0）。例文：Tatoeba（CC BY 2.0 FR）。",
     "Directions": "カードの向き",
+    "Drag over the text to look up · Esc to cancel": "調べる文字をドラッグで囲む・Esc でキャンセル",
     "EN→JP card": "英→日カード",
     "EN→JP hint": "英→日ヒント",
     "EN→JP hint: %@": "英→日ヒント：%@",
@@ -159,6 +160,7 @@ enum L10n {
     "Not used": "使わない",
     "Open Anki to choose decks.": "デッキを選ぶには Anki を開いてください。",
     "Open Kotonoha  (⌥Space)": "Kotonoha を開く  (⌥Space)",
+    "Look Up from Screen  (⌥⇧Space)": "画面から調べる  (⌥⇧Space)",
     "Open Kotonoha from the dictionary icon in the menu bar instead.":
       "代わりにメニューバーの辞書アイコンから開いてください。",
     "Open in Anki": "Anki で開く",
@@ -204,6 +206,10 @@ enum L10n {
     "Your Anki cards aren't affected.": "Anki のカードには影響しません。",
     "⌥Space is already used by another app, so Kotonoha's hotkey is off.":
       "⌥Space は他のアプリで使用中のため、Kotonoha のショートカットはオフです。",
+    "⌥⇧Space is already used by another app, so the Screen lookup hotkey is off.":
+      "⌥⇧Space は他のアプリで使用中のため、画面から調べるショートカットはオフです。",
+    "Use Look Up from Screen in the dictionary icon's menu in the menu bar instead.":
+      "代わりにメニューバーの辞書アイコンのメニューから「画面から調べる」を使ってください。",
     "「%@」 is a name (%@), so it isn't explained.": "「%@」は人名・固有名（%@）のため説明しません。",
     "「%@」 isn't in the dictionary.": "「%@」は辞書にありません。",
     "Anki not running (or AnkiConnect not installed).": "Anki が起動していません（または AnkiConnect 未インストール）。",
@@ -211,11 +217,16 @@ enum L10n {
     "AI returned an unexpected answer. Try again.": "AI から想定外の回答がありました。もう一度お試しください。",
     "The AI example didn't mark the word. Try again.": "AI の例文で単語が示されていませんでした。もう一度お試しください。",
     "Copy a word first.": "先に単語をコピーしてください。",
+    "Couldn't find the screen under the pointer.": "ポインタの下にある画面が見つかりませんでした。",
+    "Screen lookup needs the Screen Recording permission. Turn on Kotonoha under Screen Recording in System Settings → Privacy & Security, then reopen Kotonoha.":
+      "画面から調べるには画面収録の許可が必要です。システム設定 → プライバシーとセキュリティ の「画面収録」で Kotonoha をオンにしてから、Kotonoha を開き直してください。",
+    "No text found in the selection.": "選択した範囲に文字が見つかりませんでした。",
+    "No horizontal text found. Vertical text can't be read.": "横書きの文字が見つかりませんでした。縦書きは読み取れません。",
     "Japanese words only.": "日本語の単語のみ対応しています。",
     "Unexpected reply from AnkiConnect.": "AnkiConnect から想定外の応答がありました。",
     "Words only — edit down to the word.": "単語のみ — 単語だけに編集してください。",
-    "Too long to list its words (over 300 characters). Copy a shorter part.":
-      "長すぎて単語を一覧にできません（300 文字まで）。短い部分をコピーしてください。",
+    "Too long to list its words (over 300 characters). Use a shorter part.":
+      "長すぎて単語を一覧にできません（300 文字まで）。短い部分で調べてください。",
     "Dictionary not installed. Run scripts/install.sh (or scripts/build-dictionary.py).":
       "辞書がインストールされていません。scripts/install.sh（または scripts/build-dictionary.py）を実行してください。",
     "AI is writing an example… %@s": "AI が例文を作成中… %@秒",

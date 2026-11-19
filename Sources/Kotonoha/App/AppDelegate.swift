@@ -7,6 +7,7 @@ import SwiftUI
 final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDelegate {
   private var statusItem: NSStatusItem?
   private var hotKey: HotKey?
+  private var screenLookupHotKey: HotKey?
   /// Lazy so the move from the old name (KotobaBar) runs before the settings are first read.
   private(set) lazy var settings = AppSettings()
   private(set) lazy var state = AppState(
@@ -15,6 +16,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
     historyURL: UserDefaults.standard.string(forKey: "HistoryFile").map { URL(filePath: $0) }
       ?? HistoryStore.defaultURL)
   private(set) lazy var libraryModel = LibraryModel(anki: settings.anki)
+  private(set) lazy var screenLookup = ScreenLookup { [weak self] text, notice in
+    self?.showPanel(text: text, notice: notice)
+  }
   /// Open panels, oldest first; the last one is the most recently shown.
   private(set) var panels: [(window: KotonohaPanel, model: PanelModel)] = []
   /// More panels than this and the oldest closes, so they can't pile up unnoticed.
@@ -98,6 +102,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
     menu.removeAllItems()
     menu.addItem(
       withTitle: tr("Open Kotonoha  (⌥Space)"), action: #selector(openFromMenu), keyEquivalent: "")
+    menu.addItem(
+      withTitle: tr("Look Up from Screen  (⌥⇧Space)"), action: #selector(lookUpFromScreen),
+      keyEquivalent: "")
     menu.addItem(withTitle: tr("History…"), action: #selector(openHistory), keyEquivalent: "y")
     menu.addItem(withTitle: tr("Library…"), action: #selector(openLibrary), keyEquivalent: "l")
     menu.addItem(withTitle: tr("Settings…"), action: #selector(openSettings), keyEquivalent: ",")
@@ -110,6 +117,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
   }
 
   /// ⌥Space opens the panel with the clipboard word, so the app works even when the icon is hidden under the notch.
+  /// ⌥⇧Space starts a Screen lookup.
   private func registerHotKey() {
     do {
       hotKey = try HotKey(keyCode: kVK_Space, modifiers: optionKey) { [weak self] in
@@ -121,22 +129,41 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
       alert.informativeText = tr("Open Kotonoha from the dictionary icon in the menu bar instead.")
       alert.runModal()
     }
+    do {
+      screenLookupHotKey = try HotKey(keyCode: kVK_Space, modifiers: optionKey | shiftKey) {
+        [weak self] in self?.screenLookup.start()
+      }
+    } catch {
+      let alert = NSAlert()
+      alert.messageText = tr(
+        "⌥⇧Space is already used by another app, so the Screen lookup hotkey is off.")
+      alert.informativeText = tr(
+        "Use Look Up from Screen in the dictionary icon's menu in the menu bar instead.")
+      alert.runModal()
+    }
   }
 
   @objc private func openFromMenu() {
     showPanel(text: NSPasteboard.general.string(forType: .string) ?? "")
   }
 
+  @objc private func lookUpFromScreen() {
+    screenLookup.start()
+  }
+
   /// A new copied word opens a new panel on top of the previous one, so earlier explanations stay readable.
   /// The same word focuses its existing panel; an empty front panel is reused.
-  func showPanel(text: String, origin: PanelModel.Origin = .normal) {
+  /// A Screen lookup `notice` shows in an empty panel.
+  func showPanel(
+    text: String, origin: PanelModel.Origin = .normal, notice: PanelModel.Notice? = nil
+  ) {
     let word = text.removingEmojiShortcodes  // as open(with:) stores it, so the same copy finds its panel
     if !word.isEmpty, let existing = panels.first(where: { $0.model.copiedText == word }) {
       bringToFront(existing.window)
       return
     }
     if let front = panels.last, front.model.copiedText.isEmpty, front.model.draft == nil {
-      front.model.open(with: word)
+      front.model.open(with: word, notice: notice)
       bringToFront(front.window)
       return
     }
@@ -153,7 +180,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
         NSPoint(x: frame.midX - window.frame.width / 2, y: frame.maxY - frame.height * 0.12))
     }
     panels.append((window, model))
-    model.open(with: word)
+    model.open(with: word, notice: notice)
     bringToFront(window)
     while panels.count > Self.maxPanels { panels.first?.window.close() }
   }

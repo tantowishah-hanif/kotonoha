@@ -42,6 +42,13 @@ extension PanelModel {
     case failed(String)
   }
 
+  /// Why a Screen lookup opened an empty panel, shown in place of the empty state until a lookup runs.
+  enum Notice: Equatable {
+    /// Screen lookup lacks the Screen Recording permission: offers to open System Settings.
+    case screenRecordingPermission
+    case message(String)
+  }
+
   /// Where the panel's text came from. Words opened from an extracted sentence are not saved to History.
   enum Origin: Equatable {
     case normal
