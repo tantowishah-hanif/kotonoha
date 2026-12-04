@@ -137,6 +137,21 @@ enum E2E {
       replacementRange: NSRange(location: NSNotFound, length: 0))
     try? await Task.sleep(for: .milliseconds(300))
     result["placeholderAfterCancel"] = model.showsPlaceholder
+
+    // Composing over the selected copied word, then cancelling, must not bring the word back.
+    app.showPanel(text: "検討")
+    await settle(model)
+    textView.selectAll(nil)
+    textView.setMarkedText(
+      "か", selectedRange: NSRange(location: 1, length: 0),
+      replacementRange: NSRange(location: NSNotFound, length: 0))
+    try? await Task.sleep(for: .milliseconds(300))
+    result["textComposingOverWord"] = model.copiedText
+    textView.setMarkedText(
+      "", selectedRange: NSRange(location: 0, length: 0),
+      replacementRange: NSRange(location: NSNotFound, length: 0))
+    try? await Task.sleep(for: .milliseconds(300))
+    result["boxAfterCancelOverWord"] = textView.string
     app.closeAllPanels()
     return result
   }

@@ -20,6 +20,9 @@ struct SearchTextView: NSViewRepresentable {
     textView.onComposingChange = { [weak coordinator = context.coordinator] composing in
       coordinator?.parent.isComposing = composing
     }
+    textView.onCommittedTextChange = { [weak coordinator = context.coordinator] text in
+      coordinator?.parent.text = text
+    }
     textView.font = NSFont.preferredFont(forTextStyle: .title3)
     textView.isRichText = false
     textView.allowsUndo = true
@@ -88,14 +91,30 @@ struct SearchTextView: NSViewRepresentable {
 /// Reports marked-text changes: the delegate's textDidChange doesn't fire while the input method composes.
 final class ComposingTextView: NSTextView {
   var onComposingChange: (Bool) -> Void = { _ in }
+  /// Marked text typed over a selection removes the selected text, also without a textDidChange.
+  var onCommittedTextChange: (String) -> Void = { _ in }
+
+  /// The text without the input method's marked (not yet committed) part.
+  var committedText: String {
+    guard hasMarkedText() else { return string }
+    return (string as NSString).replacingCharacters(in: markedRange(), with: "")
+  }
 
   override func setMarkedText(_ string: Any, selectedRange: NSRange, replacementRange: NSRange) {
+    let before = committedText
     super.setMarkedText(string, selectedRange: selectedRange, replacementRange: replacementRange)
-    onComposingChange(hasMarkedText())
+    markedTextChanged(committedBefore: before)
   }
 
   override func unmarkText() {
+    let before = committedText
     super.unmarkText()
+    markedTextChanged(committedBefore: before)
+  }
+
+  private func markedTextChanged(committedBefore: String) {
+    let committed = committedText
+    if committed != committedBefore { onCommittedTextChange(committed) }
     onComposingChange(hasMarkedText())
   }
 }

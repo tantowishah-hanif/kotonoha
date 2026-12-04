@@ -34,4 +34,35 @@ import Testing
     mark("")  // cancelled
     #expect(!composing)
   }
+
+  @Test func markedTextOverASelectionReportsTheSelectionRemoved() {
+    let textView = ComposingTextView(usingTextLayoutManager: false)
+    textView.string = "検討"
+    var reported: [String] = []
+    textView.onCommittedTextChange = { reported.append($0) }
+    func mark(_ text: String) {
+      textView.setMarkedText(
+        text, selectedRange: NSRange(location: text.count, length: 0),
+        replacementRange: NSRange(location: NSNotFound, length: 0))
+    }
+    textView.selectAll(nil)
+    mark("か")
+    #expect(reported == [""])
+    #expect(textView.committedText == "")
+    mark("")  // cancelled: the word stays gone
+    #expect(reported == [""])
+    #expect(textView.string == "")
+  }
+
+  @Test func markedTextAfterTheTextReportsNothing() {
+    let textView = ComposingTextView(usingTextLayoutManager: false)
+    textView.string = "検討"
+    var reported: [String] = []
+    textView.onCommittedTextChange = { reported.append($0) }
+    textView.setMarkedText(
+      "か", selectedRange: NSRange(location: 1, length: 0),
+      replacementRange: NSRange(location: NSNotFound, length: 0))
+    #expect(reported.isEmpty)
+    #expect(textView.committedText == "検討")
+  }
 }
