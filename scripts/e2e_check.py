@@ -59,6 +59,8 @@ check(composing.get("placeholderBefore") is True, f"composing: placeholder shown
 check(composing.get("placeholderWhileComposing") is False, f"composing: placeholder hidden while composing ({composing})")
 check(composing.get("textWhileComposing") == "", "composing: marked text isn't looked up before it's committed")
 check(composing.get("placeholderAfterCancel") is True, "composing: placeholder back after cancelling")
+check(composing.get("textComposingOverWord") == "", f"composing: typing over the selected word drops it from the search ({composing})")
+check(composing.get("boxAfterCancelOverWord") == "", f"composing: cancelling doesn't bring the copied word back ({composing})")
 
 # Edit menu shortcuts in the search box: ⌘A selects everything, ⌘C copies, ⌫ clears, ⌘Z undoes that, ⌘V pastes.
 edit = results.get("editShortcuts", {})
